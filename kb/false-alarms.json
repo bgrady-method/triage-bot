@@ -1708,8 +1708,8 @@
     "reason": "Monitor 77419271 (>40 XHR errors / 5min by @account_name) fired 2026-11-20T02:26:11Z (transition). The tripping account was tcg3: 50/63 sampled method-ui XHR errors 02:10-02:35Z, 100% http.status_code 0 / error.origin network / \"Failed to load\", all from ONE client IP 40.77.179.249 (AS8075 Microsoft hosting), 100% HeadlessChrome 146, empty user_identity, within 6 seconds (02:19:11-02:19:17Z), loading tcg3.method.ws/apps/Public.aspx (referrer completecadsolutions.com) and aborting runtime/api/v1/grid + datatable POSTs. 0 server-side ES errors for tcg3. Automated crawler on a public app page, not users. Same mechanism as fa-2026-08-15-sommselection-bingbot-analytics-beacon-noise (second account).",
     "silence_for": "24h",
     "first_seen": "2026-11-20T02:26:11Z",
-    "last_seen": "2026-11-28T04:18:11Z",
-    "occurrences": 16,
+    "last_seen": "2026-11-28T15:39:11Z",
+    "occurrences": 17,
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error *xhr* @account_name:tcg3 -- expect status_code 0, single IP, HeadlessChrome/bot UA, empty user_identity",
     "recommendation": "Scoped to the account on purpose so it cannot shadow ki-2026-05-21-gateway-microservices-timeout. If the matched fire shows real users / 4xx-5xx, this FA does not apply. Broader fix: have the monitor exclude http.status_code:0 and HeadlessChrome/bot UAs.",
@@ -1745,6 +1745,10 @@
       {
         "ts": "2026-11-28T11:15:28Z",
         "note": "2026-11-28 degraded catch-up cycle: monitor 77419271 fire 2026-11-28T04:18:11Z (hash 8c920461d0c2759f). Triggered on @account_name:tcg3 04:18:11Z, Recovered 04:23:11Z. DD logs 04:05-04:25Z: 48 events. 100% http.status_code 0, 100% HeadlessChrome, one client IP (40.77.x, AS8075 Microsoft hosting), no usr.id, all within 04:17:11-04:17:15Z, view tcg3.method.ws/apps/Public.aspx. Exact repeat of the crawler FA."
+      },
+      {
+        "ts": "2026-11-28T16:15:00Z",
+        "note": "2026-11-28 degraded cycle: monitor 77419271 Triggered on @account_name:tcg3 15:39:11Z, Warn 15:41:11Z, Recovered 15:44:11Z (hash 135ced8d05c8333d). DD logs `service:method-ui status:error @account_name:tcg3` 15:25-15:50Z: 42 events. 100% http.status_code 0, 100% HeadlessChrome, client IPs 40.77.x (AS8075 Microsoft hosting; 40/42 one /24), no usr.id, all within 15:38:26-15:38:29Z, view tcg3.method.ws/apps/Public.aspx. Exact repeat of the crawler FA (3rd tcg3 fire today)."
       }
     ]
   },
