@@ -1532,8 +1532,8 @@
     "reason": "Monitor avg(last_10m):p95:trace.aspnet.request{service:default_web_site/reportgenerationapi,env:prod} > 5. Re-query showed max p95 0.746s, fully recovered; 0 ES hits for reportgenerationapi/ReportGeneration in window. Distinct from the separate unfiled innuwindow2 DevExpress-layout/SQL-schema bug on monitor 316587947 (error-rate, not this p95-latency monitor) -- do not conflate.",
     "silence_for": "24h",
     "first_seen": "2026-09-03T20:29:38Z",
-    "last_seen": "2026-11-28T12:24:38Z",
-    "occurrences": 26,
+    "last_seen": "2026-11-28T18:26:38Z",
+    "occurrences": 27,
     "notes": [
       {
         "ts": "2026-11-20T10:40:38Z",
@@ -1590,6 +1590,10 @@
       {
         "ts": "2026-11-28T11:15:28Z",
         "note": "2026-11-28 degraded catch-up cycle: monitor 316588178 fire 2026-11-28T10:26:38Z (hash 1143b5eda6999a74). Triggered 10:26:38Z, Recovered 10:39:38Z. `p95:trace.aspnet.request{service:default_web_site/reportgenerationapi,env:prod}` 09:30-11:15Z: max 44.1s @10:28Z on post_/api/v1/report/generate, ~1 hit/min (53 hits total), 0 trace errors. Yesterday same window: max 39.9s @10:25Z. One heavy report generation set p95 on near-zero traffic. Exact repeat of the reportgen FA."
+      },
+      {
+        "ts": "2026-11-28T19:20:00Z",
+        "note": "2026-11-28 degraded cycle: monitor 316588178 Warn 18:26:38Z, Recovered 18:33:38Z (hash caef355af6800624, satellite 4b36dd8ffed3ed0e). max:trace.aspnet.request{service:default_web_site/reportgenerationapi,env:prod} 18:05-18:50Z: 36.87s @18:23:30Z and 39.15s @18:25:40Z (single requests), every other 10s bucket <=4.99s; 0 trace errors in 18:05-18:35Z, 0 DD error logs 18:05-18:50Z. Warn only. Same 36.9s/39.x s spike values as prior fires. The separate fast 500 at 18:36:16Z (error-rate 316587947 Warn 18:38:47Z) is a different mechanism, logged as needs-human e76dc5118695d6f4."
       }
     ]
   },
