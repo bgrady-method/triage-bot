@@ -1536,8 +1536,8 @@
     "reason": "Monitor avg(last_10m):p95:trace.aspnet.request{service:default_web_site/reportgenerationapi,env:prod} > 5. Re-query showed max p95 0.746s, fully recovered; 0 ES hits for reportgenerationapi/ReportGeneration in window. Distinct from the separate unfiled innuwindow2 DevExpress-layout/SQL-schema bug on monitor 316587947 (error-rate, not this p95-latency monitor) -- do not conflate.",
     "silence_for": "24h",
     "first_seen": "2026-09-03T20:29:38Z",
-    "last_seen": "2026-11-28T18:26:38Z",
-    "occurrences": 27,
+    "last_seen": "2026-11-29T12:24:38Z",
+    "occurrences": 28,
     "notes": [
       {
         "ts": "2026-11-20T10:40:38Z",
@@ -1602,6 +1602,10 @@
       {
         "ts": "2026-11-29T11:16:14Z",
         "note": "2026-11-29 degraded cycle: 316588178 flaps 22:27-22:54Z (11-28, group be1d95899179aa3d) and 10:25-10:39Z (group cd268983d081b3e4). Matched but REFUTED, occurrences NOT bumped: p95 reproduced (37.7s/38.2s single renders on 11-28, 45.6s @10:28:01Z) alongside twinlocustbarnsinc 'Report is Empty' fast 500s. Logged as needs-human."
+      },
+      {
+        "ts": "2026-11-29T13:20:00Z",
+        "note": "2026-11-29 degraded cycle (DD events API): monitor 316588178 Triggered 12:24:38Z, Warn 12:26:38Z, Triggered 12:30:38Z, Recovered 12:40:38Z (hash 057ec55b27c0df0f, sats 2aca59d0244e6119/cdbfd0e863eab396). max:trace.aspnet.request by resource_name: post_/api/v1/report/generate 34.73s @12:24:30Z and 37.62s @12:30:30Z, every other point under 3s; 25 hits 12:10-12:45Z; 0 trace.aspnet.request.errors; 0 DD logs. The slow requests were not indexed (sampled out), so the account is unknown. Indexed report/generate spans 12:25-12:33Z were 0.47-0.59s / 200. Two slow renders and no failure, so FA."
       }
     ]
   },

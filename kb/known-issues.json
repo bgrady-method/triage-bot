@@ -2587,8 +2587,8 @@
     "id": "ki-2026-07-04-crm-amqp-consumer-monitor-family-quiet-period-flap",
     "title": "New team:crm AMQP-consumer heartbeat/throughput-stall monitors (5 sibling IDs, created 2026-07-02) intermittently trip on quiet-period low-traffic dips, then self-recover within minutes — no corroborating errors",
     "first_seen": "2026-07-04T13:07:31Z",
-    "last_seen": "2026-11-29T11:33:21Z",
-    "occurrences": 228,
+    "last_seen": "2026-11-29T12:33:21Z",
+    "occurrences": 229,
     "match": {
       "channels": [
         "alert-system",
@@ -3036,6 +3036,10 @@
       {
         "ts": "2026-11-29T11:16:14Z",
         "note": "2026-11-29 degraded cycle (DD-scan-diff): monitor 302055141 fire 2026-11-29T09:08:21Z (hash b0ea75a39e24257a), occ 227. No data 09:08:21Z, Re-No data 10:08:21Z, Recovered 10:19:21Z. Hourly avg sum:trace.amqp.command.hits{service:method-mobile-notifications-subscriber,env:prod}.as_rate() 22:00-10:40Z: 22h=0.0047, 23h=0.0033, 02h=0.0008, 03h=0.0025, 04h=no points (zero AMQP commands), 05h=0.0008, 06h=0.0008, 07h=0.0309, 08h=0.0133, 10h=0.0033. Floor is 0.005 msg/s. Previous Sunday 11-22: 0.0008-0.0039, the same shape. DD Logs service:method-mobile-notifications-subscriber status:error 00:00-10:40Z: 0 events."
+      },
+      {
+        "ts": "2026-11-29T13:20:00Z",
+        "note": "2026-11-29 degraded cycle (DD events API): monitor 302055141 Re-No data 12:33:21Z (renotify of the 11:33:21Z episode, hash af061ad205009bb3), Recovered 12:44:21Z, occ 229. sum:trace.amqp.command.hits{service:method-mobile-notifications-subscriber,env:prod}.as_rate() 10:30-13:05Z: only points 10:32 0.0167 and 12:42 0.2, so 2h10m of zero AMQP commands, then activity resumed and the monitor recovered. 0 status:error logs 11:30-13:05Z. Sunday quiet period. Suppressed (known-issue-window; last_notified_at 04:58:21Z)."
       }
     ]
   },
