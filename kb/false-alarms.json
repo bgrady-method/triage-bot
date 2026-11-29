@@ -740,6 +740,10 @@
       {
         "ts": "2026-11-28T11:15:28Z",
         "note": "2026-11-28 degraded catch-up cycle: monitor 313094708 fire 2026-11-28T10:13:08Z (hash 5134e588750b233a). Warn 10:13:08Z, Recovered 10:18:08Z, Warn 10:19:08Z, Triggered 10:21:08Z, Warn 10:27:08Z (still Warn at scan). Monitor formula terms over 4h 06:21-10:21Z: rum.measure.view=114, view.error_free=112. That is 2 errored views (~1.8% at this rollup), so the >5% breach did NOT reproduce at this granularity. The denominator is tiny on a Saturday morning: 1-2 errored sessions swing the ratio past 5% at the monitor's evaluation rollup. Same low-volume/client-network FA. Magnitude per the monitor, not independently reproduced."
+      },
+      {
+        "ts": "2026-11-29T11:16:14Z",
+        "note": "2026-11-29 degraded cycle: monitor 313094708 Warn 09:50:08Z / Triggered 10:01:08Z / Recovered 10:12:08Z (hash 1b72b7055ebdf2ed). rum.measure.view vs error_free 06-10Z about 126 views / about 3 errored (tiny Sunday denominator). errortracking @type:error 06:00-10:15Z = 0. Numerator not reproduced, so occurrences NOT bumped; low-traffic ratio artifact."
       }
     ],
     "note": "2026-08-04 ~12:10Z triage (degraded cycle, no Slack MCP surfaced this session, DD monitor scan diff vs prior cutoff 2026-08-04T11:09:26Z): monitor 305454649 fired 2026-08-04T11:25:20Z, hash e487adb84d33e216, occ 13->14, Alert state at scan time (elevated vs the usual Warn). DD RUM Error Tracking for service:method-nativemobile-ui over the monitor's own trailing 4h window (07:25:20-11:25:20Z): 36 @type:error vs 237 @type:view = 15.2% error rate -- above the >5% threshold, consistent with the escalated Alert state (highest rate of the 14 documented occurrences, above the prior peak of 11.0% on 2026-08-01T21:04Z). Sampled errors: dominant 'cancelled', plus Expo-token-fetch 503s, iOS aps-environment entitlement config errors, Network Error, 'The network connection was lost.', Memory Warning, offline/IP-lookup failures -- all client-side/device/third-party-infra signatures, same mechanism family as all 13 prior occurrences, just a higher-volume excursion. No correlated backend alert co-fired this cycle. Still classified as client-side RUM noise, not a backend incident -- flagging the new peak rate for stability-review trend-watch. No thread-reply path in degraded mode -- kb-update self-DM sent. See docs/investigations/2026-08-04-e487adb84d33e216.md."
@@ -1594,6 +1598,10 @@
       {
         "ts": "2026-11-28T19:20:00Z",
         "note": "2026-11-28 degraded cycle: monitor 316588178 Warn 18:26:38Z, Recovered 18:33:38Z (hash caef355af6800624, satellite 4b36dd8ffed3ed0e). max:trace.aspnet.request{service:default_web_site/reportgenerationapi,env:prod} 18:05-18:50Z: 36.87s @18:23:30Z and 39.15s @18:25:40Z (single requests), every other 10s bucket <=4.99s; 0 trace errors in 18:05-18:35Z, 0 DD error logs 18:05-18:50Z. Warn only. Same 36.9s/39.x s spike values as prior fires. The separate fast 500 at 18:36:16Z (error-rate 316587947 Warn 18:38:47Z) is a different mechanism, logged as needs-human e76dc5118695d6f4."
+      },
+      {
+        "ts": "2026-11-29T11:16:14Z",
+        "note": "2026-11-29 degraded cycle: 316588178 flaps 22:27-22:54Z (11-28, group be1d95899179aa3d) and 10:25-10:39Z (group cd268983d081b3e4). Matched but REFUTED, occurrences NOT bumped: p95 reproduced (37.7s/38.2s single renders on 11-28, 45.6s @10:28:01Z) alongside twinlocustbarnsinc 'Report is Empty' fast 500s. Logged as needs-human."
       }
     ]
   },

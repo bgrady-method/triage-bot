@@ -840,8 +840,8 @@
     "id": "ki-2026-05-24-runtime-core-rtc-p95-recurring",
     "title": "runtime-core-api RTC Screen Load / Action Execution p95 latency recurring spikes (latency-only, no errors)",
     "first_seen": "2026-05-23T17:54:29Z",
-    "last_seen": "2026-11-28T12:17:20Z",
-    "occurrences": 305,
+    "last_seen": "2026-11-29T09:11:20Z",
+    "occurrences": 308,
     "match": {
       "channels": [
         "alert-system",
@@ -882,7 +882,7 @@
     "fix_jira": null,
     "fix_template": null,
     "confidence": 0.85,
-    "last_notified_at": "2026-11-28T05:15:18Z",
+    "last_notified_at": "2026-11-29T08:28:20Z",
     "prior_last_notified_at": "2026-11-26T05:41:20Z",
     "notes": [
       {
@@ -1112,6 +1112,22 @@
       {
         "ts": "2026-11-28T11:15:28Z",
         "note": "2026-11-28 degraded catch-up cycle: monitor 115456700 fire 2026-11-28T10:40:20Z (hash 664487bda9bdc188), occ 303. Triggered 10:40:20Z, Recovered 10:42:20Z. `p95:trace.aspnet_core.request{env:prod,service:runtime-core-api,resource_name:post_/api/v1/runtime/load/_screenid*}` 10:30-10:50Z at default API rollup: 103 pts, max 1.695s @10:39Z, below the 3s threshold; 0 spans >1.5s. PARTIAL reproduction: the breach did not reproduce at this granularity (the monitor uses percentile(last_5m)). Mechanism unconfirmed; confidence downgraded to 0.70."
+      },
+      {
+        "ts": "2026-11-29T11:16:14Z",
+        "note": "2026-11-29 degraded cycle (DD-scan-diff): monitor 117279738 fire 2026-11-29T02:27:18Z (hash 9a083fdace3d7160), occ 306. Triggered 02:27:18Z, Recovered 02:42:18Z. `p95:trace.aspnet_core.request{env:prod,service:runtime-core-api,resource_name:post_/api/v1/runtime/_actionid_*}` 02:00-03:00Z: 166 pts, max 9.324s @02:31:20Z, 12 points above 3s. Screen-load max 1.28s. APM: 17 runtime-core-api spans above 3s in 02:20-02:45Z (13 on POST /api/v1/runtime/{actionid}/{screenid}), e.g. trace 6b0b8ce0000000001c587e85dfe39694."
+      },
+      {
+        "ts": "2026-11-29T11:16:14Z",
+        "note": "2026-11-29 degraded cycle (DD-scan-diff): monitor 115456700 fire 2026-11-29T08:28:20Z (hash 702442560e3f3b5d), occ 307. Triggered 08:28:20Z, Recovered 08:32:20Z. `p95:trace.aspnet_core.request{env:prod,service:runtime-core-api,resource_name:post_/api/v1/runtime/load/_screenid*}` 08:15-08:40Z: 84 pts, max 9.276s @08:24:30Z, 1 point above 3s. APM: 21 runtime-core-api spans above 3s in 08:20-08:35Z (8 POST /api/v1/documents, 6 POST /api/v1/runtime/load/{screenid}/{activerecord}), e.g. trace 6b0be09b000000003fc8d82e717003f8."
+      },
+      {
+        "ts": "2026-11-29T11:16:14Z",
+        "note": "2026-11-29 degraded cycle (DD-scan-diff): monitor 115456700 fire 2026-11-29T09:11:20Z (hash 31109dde896c10f8), occ 308. Triggered 09:11:20Z, Recovered 09:15:20Z. `p95:trace.aspnet_core.request{env:prod,service:runtime-core-api,resource_name:post_/api/v1/runtime/load/_screenid*}` 09:00-09:20Z at default API rollup: 77 pts, max 2.112s. The breach did NOT reproduce at this granularity (the monitor uses percentile(last_5m)). PARTIAL reproduction. APM: 13 runtime-core-api spans above 3s in 09:05-09:18Z (10 POST /api/v1/payments/process-subscription, 2 POST /api/v1/runtime/load/{screenid}), e.g. trace 6b0beaba000000008cc0c40beb41e35c."
+      },
+      {
+        "ts": "2026-11-29T11:16:14Z",
+        "note": "precedence_note 2026-11-29: the 06:36-06:46Z co-fire (117279738 + 115456700 + 236570583, group 7a93a8f6dcde1da4) is NOT this KB. 163 slow SqlClient spans >3s on cluster 1 started 06:20:25Z, 16 min before the first RTC trigger (weekday baseline: 1). Weekly Sunday SQL stall, triaged needs-human; occurrences not bumped for that group."
       }
     ],
     "owning_team": "Vertical App Experience"
@@ -2571,8 +2587,8 @@
     "id": "ki-2026-07-04-crm-amqp-consumer-monitor-family-quiet-period-flap",
     "title": "New team:crm AMQP-consumer heartbeat/throughput-stall monitors (5 sibling IDs, created 2026-07-02) intermittently trip on quiet-period low-traffic dips, then self-recover within minutes — no corroborating errors",
     "first_seen": "2026-07-04T13:07:31Z",
-    "last_seen": "2026-11-28T10:10:21Z",
-    "occurrences": 223,
+    "last_seen": "2026-11-29T09:08:21Z",
+    "occurrences": 227,
     "match": {
       "channels": [
         "alert-system",
@@ -2619,7 +2635,7 @@
     "fix_template": null,
     "confidence": 0.82,
     "owning_team": "CRM Experience (runtime-core-subscriber-api, per ownership.md:454) / Admin (mobile-notifications-stack, per ownership.md:416) — split by service; DD monitor tags say team:crm for both, ownership.md disagrees for the mobile-notifications component",
-    "last_notified_at": "2026-11-28T02:19:31Z",
+    "last_notified_at": "2026-11-29T04:58:21Z",
     "notes": [
       {
         "ts": "2026-07-04T16:10:00Z",
@@ -3004,6 +3020,22 @@
       {
         "ts": "2026-11-28T11:15:28Z",
         "note": "2026-11-28 degraded catch-up cycle: monitor 302055141 fire 2026-11-28T10:10:21Z (hash e7f311b4a71b83e4), occ 223. No data 10:10:21Z, still No Data at scan time (11:07Z). Same idle-consumer pattern (9 messages 04:00-11:10Z)."
+      },
+      {
+        "ts": "2026-11-29T11:16:14Z",
+        "note": "2026-11-29 degraded cycle (DD-scan-diff): monitor 302055141 fire 2026-11-29T00:32:21Z (hash 036979d093da46b3), occ 224. No data 00:32:21Z, Re-No data 01:32:21Z and 02:32:21Z (60m renotify), Recovered 02:51:21Z. Hourly avg sum:trace.amqp.command.hits{service:method-mobile-notifications-subscriber,env:prod}.as_rate() 22:00-10:40Z: 22h=0.0047, 23h=0.0033, 02h=0.0008, 03h=0.0025, 04h=no points (zero AMQP commands), 05h=0.0008, 06h=0.0008, 07h=0.0309, 08h=0.0133, 10h=0.0033. Floor is 0.005 msg/s. Previous Sunday 11-22: 0.0008-0.0039, the same shape. DD Logs service:method-mobile-notifications-subscriber status:error 00:00-10:40Z: 0 events."
+      },
+      {
+        "ts": "2026-11-29T11:16:14Z",
+        "note": "2026-11-29 degraded cycle (DD-scan-diff): monitor 302055141 fire 2026-11-29T04:58:21Z (hash 00a9e7ab7fd5b0f0), occ 225. No data 04:58:21Z, Recovered 05:12:21Z. Hourly avg sum:trace.amqp.command.hits{service:method-mobile-notifications-subscriber,env:prod}.as_rate() 22:00-10:40Z: 22h=0.0047, 23h=0.0033, 02h=0.0008, 03h=0.0025, 04h=no points (zero AMQP commands), 05h=0.0008, 06h=0.0008, 07h=0.0309, 08h=0.0133, 10h=0.0033. Floor is 0.005 msg/s. Previous Sunday 11-22: 0.0008-0.0039, the same shape. DD Logs service:method-mobile-notifications-subscriber status:error 00:00-10:40Z: 0 events."
+      },
+      {
+        "ts": "2026-11-29T11:16:14Z",
+        "note": "2026-11-29 degraded cycle (DD-scan-diff): monitor 302055141 fire 2026-11-29T06:22:21Z (hash 687f5c43103f994a), occ 226. No data 06:22:21Z, Recovered 06:49:21Z. Hourly avg sum:trace.amqp.command.hits{service:method-mobile-notifications-subscriber,env:prod}.as_rate() 22:00-10:40Z: 22h=0.0047, 23h=0.0033, 02h=0.0008, 03h=0.0025, 04h=no points (zero AMQP commands), 05h=0.0008, 06h=0.0008, 07h=0.0309, 08h=0.0133, 10h=0.0033. Floor is 0.005 msg/s. Previous Sunday 11-22: 0.0008-0.0039, the same shape. DD Logs service:method-mobile-notifications-subscriber status:error 00:00-10:40Z: 0 events."
+      },
+      {
+        "ts": "2026-11-29T11:16:14Z",
+        "note": "2026-11-29 degraded cycle (DD-scan-diff): monitor 302055141 fire 2026-11-29T09:08:21Z (hash b0ea75a39e24257a), occ 227. No data 09:08:21Z, Re-No data 10:08:21Z, Recovered 10:19:21Z. Hourly avg sum:trace.amqp.command.hits{service:method-mobile-notifications-subscriber,env:prod}.as_rate() 22:00-10:40Z: 22h=0.0047, 23h=0.0033, 02h=0.0008, 03h=0.0025, 04h=no points (zero AMQP commands), 05h=0.0008, 06h=0.0008, 07h=0.0309, 08h=0.0133, 10h=0.0033. Floor is 0.005 msg/s. Previous Sunday 11-22: 0.0008-0.0039, the same shape. DD Logs service:method-mobile-notifications-subscriber status:error 00:00-10:40Z: 0 events."
       }
     ]
   },
