@@ -2185,5 +2185,50 @@
     "evidence_source": "datadog_apm",
     "evidence_query": "p95:trace.aspnet.request{service:default_web_site/reportgenerationapi,env:prod} by {resource_name} -- expect a single-request spike on post_/api/v1/report/generate with ~1 hit/min and 0 errors (sum:trace.aspnet.request.errors{...} ~0)",
     "recommendation": "Keyed on the story title, not the bare monitor id, so it cannot shadow other 236570583 stories. Third low-signal Watchdog latency story paging alert-system in 8 days (after sync-xero heartbeat and approutine basic.publish). Consider excluding reportgenerationapi from the 236570583 Watchdog query, or adding a minimum hit-rate floor. If report/generate latency recurs with real volume or errors, this FA does not apply: check the separate innuwindow2 / vpnz / 'Report is Empty' reportgen classes."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-11-30-watchdog-ms-documents-post-v1-latency-story",
+    "match": {
+      "channels": [
+        "alert-system"
+      ],
+      "any_of": [
+        {
+          "contains": "Latency increased on the POST /v1 resource in ms-documents-api"
+        }
+      ]
+    },
+    "reason": "Monitor 236570583 ('New issue to review', events source:watchdog apm/infra by story_key) fired 2026-11-30T14:04:03Z on Watchdog story 0c0a41f7-340f-5dd6-9d38-5a80ab09aafd: 'Latency increased on the POST /v1 resource in ms-documents-api'. p95 of trace.aspnet_core.request{service:ms-documents-api,resource_name:post_/v1} flat 4-5ms in every 15-min bucket 10:00-14:00Z, p99 7-44ms; traffic in line with the same Monday last week. The story was driven by 2 outlier spans on prod-msl-07 at 13:56:36Z/13:56:44Z (28.2s, 20.1s, HTTP 499 client-closed), both one account's uploads (gateway POST /documents/firestationfurniture, client cancelled at 10.7s/2.6s). Both finished together at 13:57:04Z. 0 ms-documents-api error logs/request errors 13:30-14:15Z.",
+    "silence_for": "24h",
+    "first_seen": "2026-11-30T14:04:03Z",
+    "last_seen": "2026-11-30T14:04:03Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_apm",
+    "evidence_query": "p95:trace.aspnet_core.request{env:prod,service:ms-documents-api,resource_name:post_/v1} -- expect single-digit ms; spans service:ms-documents-api @duration:>1s -- expect a handful of single-account 499s; sum:trace.aspnet_core.request.errors{env:prod,service:ms-documents-api} ~0",
+    "recommendation": "Keyed on the story title text, not the bare monitor id, so it cannot shadow other 236570583 stories. If p95 (not just max) moves or errors appear, treat it as real. The 2 upload requests both released at 13:57:04Z, which hints at a short shared block on prod-msl-07. Re-check that host if this story repeats with more than one account."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-11-30-watchdog-ms-tags-heartbeat-latency-story",
+    "match": {
+      "channels": [
+        "alert-system",
+        "alert-runtime-monitoring"
+      ],
+      "any_of": [
+        {
+          "contains": "Latency increased on the GET /health/heartbeat resource in ms-tags-api"
+        }
+      ]
+    },
+    "reason": "Watchdog story 83b66d11-3ef9-5873-9b94-a66927a7bc4b 'Latency increased on the GET /health/heartbeat resource in ms-tags-api' fired monitor 236570583 (alert-system, 14:05:03Z) and ms-tags-api-scoped monitor 275939056 ('Issue on ms-tags-api to review', alert-runtime-monitoring, 14:05:16Z). p95 heartbeat 0-1ms in every 15-min bucket 10:00-14:00Z. p99 1ms except one 229ms bucket at 13:45Z. 0 heartbeat spans >100ms 13:30-14:15Z, 0 ms-tags-api error logs. A health-check endpoint shift, not user-facing latency. Same shape as fa-2026-11-20-watchdog-sync-xero-heartbeat-latency-story.",
+    "silence_for": "24h",
+    "first_seen": "2026-11-30T14:05:03Z",
+    "last_seen": "2026-11-30T14:05:16Z",
+    "occurrences": 2,
+    "evidence_source": "datadog_apm",
+    "evidence_query": "p95:trace.aspnet_core.request{env:prod,service:ms-tags-api,resource_name:get_/health/heartbeat} -- expect ~1ms; plus sum:trace.aspnet_core.request.errors{env:prod,service:ms-tags-api} ~0",
+    "recommendation": "This is the 2nd heartbeat Watchdog-story FA (after sync-xero). Exclude resource_name:get_/health/* from the 236570583 and 275939056 query (needs a human, since the bot must not mutate DD)."
   }
 ]
