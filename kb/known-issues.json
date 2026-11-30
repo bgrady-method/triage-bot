@@ -7542,5 +7542,325 @@
       "https://method.atlassian.net/browse/PL-47999",
       "https://method.atlassian.net/browse/PL-45894"
     ]
+  },
+  {
+    "id": "ki-app-builder-banner-control-squash-merge-stowaway",
+    "title": "Unreleased Banner App Builder control shipped to production as a squash-merge stowaway in Kanban PR #6128 (PL-64777)",
+    "first_seen": "2026-08-06T15:40:00Z",
+    "last_seen": "2026-08-10T17:34:00Z",
+    "occurrences": 1,
+    "match": {
+      "channels": [
+        "alert-frontend-errors",
+        "alert-no-code-next-gen"
+      ],
+      "any_of": [
+        {
+          "contains": "PL-64777"
+        },
+        {
+          "regex": "(?i)type\"?\\s*:\\s*\"BAN\""
+        },
+        {
+          "regex": "(?i)(unknown|unsupported|invalid) (widget|control) type.*\\bBAN\\b"
+        }
+      ]
+    },
+    "diagnosis": "Kanban PR #6128 (PL-64060, method-platform-ui) was cut from the in-progress Banner branch (PL-63858) instead of master; the squash-merge on 2026-08-06 silently included 46 Banner files in a 3,340-file diff, putting the In-Testing Banner control in the production App Builder palette. The 2026-08-10 Kanban revert (#6232) was scoped by feature name and left Banner live; removal PR #6235 merged 2026-08-10 13:34 ET. The Banner backend (runtime-core PR #2898) never shipped, so there is no 'BAN' widget type in production; any screen saved with a Banner during the window has an orphan type:\"BAN\" control in its Mongo V4 layout.",
+    "playbook": "1) If a screen errors on an unknown control/widget type 'BAN', it was likely saved during the 2026-08-06 to 08-10 exposure window. 2) Scan Mongo V4 screen documents for type:\"BAN\" controls and remove them (open PIR action item). 3) In-flight Banner PRs (#6189 FE, #6187 BE) must be rebased onto post-removal master or revert-the-revert; a plain master-to-branch merge silently re-deletes the Banner files. 4) Process: cut feature branches from master; revert a bad merge by its full commit payload, not by feature name.",
+    "fix_status": "in-progress",
+    "fix_jira": "PL-64777",
+    "fix_template": null,
+    "confidence": 0.95,
+    "last_notified_at": null,
+    "references": [
+      "https://method.atlassian.net/wiki/spaces/SD/blog/2025/06/30/133496969/Post-Incident+Report",
+      "https://method.atlassian.net/browse/PL-64777"
+    ]
+  },
+  {
+    "id": "ki-billing-receipt-billfromrep-stale-sender-bounceback",
+    "title": "Billing subscription receipts blocked and customer gets \"Email Failed to Send\": BillFromRep sender override points at a former employee (PL-64399 / PL-64452)",
+    "first_seen": "2026-07-23T00:00:00Z",
+    "last_seen": "2026-07-23T00:00:00Z",
+    "occurrences": 1,
+    "match": {
+      "channels": [
+        "alert-system",
+        "swat"
+      ],
+      "any_of": [
+        {
+          "contains": "BillFromRep"
+        },
+        {
+          "contains": "PL-64452"
+        },
+        {
+          "contains": "PL-64399"
+        },
+        {
+          "regex": "(?i)billing.*receipt.*(Email Failed to Send|bounce)"
+        }
+      ]
+    },
+    "diagnosis": "Billing receipts are templated from billing@method.me but code overrode From with the account's BillFromRep.Email, an unmaintained per-account field. For liquimedlock it resolved to a former employee. Previously masked because billing rows lacked AccountID so the email agent skipped sender validation; PR #263 (PL-6406) backfilled CompanyAccount, validation then rejected the dead sender and the agent sent the customer-facing 'Email Failed to Send' bounceback to the account admin. ~2h on 2026-07-23 (exact times not recorded in the PIR; timestamps here are date-only).",
+    "playbook": "1) Customer reports an 'Email Failed to Send' notice for a Method subscription receipt: check the account's BillFromRep and whether it's an inactive/former employee. 2) Mitigation used: hotfix/PL-64399 on legacy-email-agent reverted the AccountID backfill (re-hides the condition). 3) Root-cause fix PL-64452: billing receipts always send from billing@method.me (sender override removed); stale BillFromRep data cleaned; internal sender failures on billing/system email alert internally instead of notifying the customer.",
+    "fix_status": "resolved",
+    "fix_jira": "PL-64452",
+    "fix_template": null,
+    "confidence": 0.95,
+    "last_notified_at": null,
+    "references": [
+      "https://method.atlassian.net/wiki/spaces/SD/blog/2025/06/30/133496969/Post-Incident+Report",
+      "https://method.atlassian.net/browse/PL-64452",
+      "https://method.atlassian.net/browse/PL-64399"
+    ]
+  },
+  {
+    "id": "ki-email-attachment-s3-bucket-slash-signaturedoesnotmatch",
+    "title": "Emails with attachments stuck in \"Processing\" / parked in sendgrid _error queues: S3 bucket value contains '/' so signing fails with SignatureDoesNotMatch (PL-65006)",
+    "first_seen": "2026-08-17T12:58:00Z",
+    "last_seen": "2026-08-18T15:12:00Z",
+    "occurrences": 1,
+    "match": {
+      "channels": [
+        "alert-system",
+        "alert-runtime-monitoring",
+        "swat"
+      ],
+      "any_of": [
+        {
+          "contains": "SignatureDoesNotMatch"
+        },
+        {
+          "contains": "ProcessAttachmentsAsync"
+        },
+        {
+          "contains": "sendgridattachment_error"
+        },
+        {
+          "contains": "email.send.queue.sendgrid_error"
+        },
+        {
+          "contains": "SendGrid Error alert"
+        },
+        {
+          "contains": "PL-65006"
+        }
+      ]
+    },
+    "diagnosis": "Attachments over ~0.2 MB go via S3. `BaseEmailPublisherJob.ProcessAttachmentsAsync` built the bucket as \"{bucket}/{env}/{account}\" and passed it as the bucket name; AWS request signing rejects slash-containing bucket names (SignatureDoesNotMatch). Publisher path: upload failed before publish, a catch-all swallowed it without incrementing RetryCount, so the EmailSendList row retried every 10 min forever and showed 'Processing' with no event history. Subscriber path: download of already-uploaded attachments (EmailSendListAttachment.S3BucketName stored in the same form) failed after the SQL row was deleted, parking messages in RabbitMQ _error queues with no trace. Latent since the 2022 attachment flow. 44 accounts, 1,058 emails delayed, 414 needed manual replay; recovery delayed ~16h because only legacy-email-subscriber was deployed, not email-publisher-agent.",
+    "playbook": "1) Check depth of `email.send.queue.sendgrid_error` and `email.send.queue.sendgridattachment_error` in RabbitMQ; grep legacy-email-agent logs for SignatureDoesNotMatch. 2) Check EmailSendList for rows stuck in Processing with attachments. 3) Fix is legacy-email-agent PR #279 (S3Provider splits slash-containing bucket into bucket + key prefix for upload/download/JSON-backup). Any fix to this repo must be deployed to BOTH TFS projects: email-publisher-agent AND legacy-email-subscriber. 4) Recover parked mail by replaying the _error queues to their source queues; verify error queues stay at zero past the redelivery window.",
+    "fix_status": "resolved",
+    "fix_jira": "PL-65006",
+    "fix_template": null,
+    "confidence": 0.95,
+    "last_notified_at": null,
+    "references": [
+      "https://method.atlassian.net/wiki/spaces/SD/blog/2025/06/30/133496969/Post-Incident+Report",
+      "https://method.atlassian.net/browse/PL-65006",
+      "https://github.com/methodcrm/legacy-email-agent/pull/279"
+    ]
+  },
+  {
+    "id": "ki-gateway-prod-linux-dotnet-runtime-missing-after-needrestart",
+    "title": "ms-gateway-api crash-loops on both prod-linux hosts after needrestart: apt dotnet10 repointed /usr/bin/dotnet, framework-dependent .NET 9 gateway can't start",
+    "first_seen": "2026-08-26T06:34:00Z",
+    "last_seen": "2026-08-26T08:25:00Z",
+    "occurrences": 1,
+    "match": {
+      "channels": [
+        "alert-system",
+        "alert-runtime-monitoring",
+        "swat"
+      ],
+      "any_of": [
+        {
+          "contains": "You must install or update .NET"
+        },
+        {
+          "regex": "Framework 'Microsoft\\.NETCore\\.App'.*9\\.0"
+        },
+        {
+          "contains": "gateway-netcore__heartb"
+        },
+        {
+          "contains": "needrestart"
+        },
+        {
+          "contains": "unattended-upgrade"
+        }
+      ]
+    },
+    "diagnosis": "On 2026-08-25 `apt install dotnet10` was run on both prod-linux hosts to unblock an oauth .NET 10 deploy; Ubuntu's dotnet-host-10.0 package repointed /usr/bin/dotnet to /usr/lib/dotnet containing only .NET 10.0.11 (hosts were bootstrapped with .NET 7/9 tarballs under /usr/share/dotnet). gateway is a framework-dependent .NET 9 publish, so it kept running only because 9.0.18 was already mapped in memory. At 06:34Z/06:39Z on 2026-08-26 Ubuntu unattended-upgrades installed a libssl3t64 update and needrestart (auto-restart mode) restarted gateway; it exited with 'You must install or update .NET ... Framework Microsoft.NETCore.App 9.0.0 ... found: 10.0.11' and crash-looped every 10s (Restart=always, no start limit). Both ALB targets unhealthy: ~93 min full sign-in/app-load outage, ~15,400 5xx. needrestart has also silently restarted runtime-core-api and other prod-rt services on earlier patch mornings (2026-06-10, 07-28, 07-31).",
+    "playbook": "1) If gateway is down on prod-linux, check `journalctl -u <gateway unit>` for 'You must install or update .NET' / Microsoft.NETCore.App version-not-found, and the restart count. 2) Run `dotnet --list-runtimes` via the active root (`readlink -f /usr/bin/dotnet`) and confirm the framework the app targets exists in THAT root. 3) Recovery used: install dotnet-runtime-9.0 + aspnetcore-runtime-9.0 (ppa:dotnet/backports) into the active root (installing dotnet8 first wasted ~50 min). 4) Correlate with /var/log/unattended-upgrades and needrestart output for the restart trigger time. 5) Before any runtime change on prod-linux, verify every framework-dependent app still resolves.",
+    "fix_status": "mitigated",
+    "fix_jira": null,
+    "fix_template": null,
+    "confidence": 0.95,
+    "last_notified_at": null,
+    "references": [
+      "https://method.atlassian.net/wiki/spaces/SD/blog/2025/06/30/133496969/Post-Incident+Report"
+    ]
+  },
+  {
+    "id": "ki-html-editor-sanitizer-rejects-benign-content",
+    "title": "HTML Editor saves (incl. sending email) blocked by \"Field contains malicious values.\" after HtmlSanitization release (PL-66590 / PL-68035 / PL-68059)",
+    "first_seen": "2026-11-20T14:42:00Z",
+    "last_seen": "2026-11-23T15:04:00Z",
+    "occurrences": 1,
+    "match": {
+      "channels": [
+        "alert-runtime-monitoring",
+        "swat"
+      ],
+      "any_of": [
+        {
+          "contains": "Field contains malicious values"
+        },
+        {
+          "contains": "HtmlSanitization"
+        },
+        {
+          "contains": "PL-68059"
+        },
+        {
+          "contains": "PL-66590"
+        },
+        {
+          "contains": "PL-68035"
+        },
+        {
+          "contains": "PL-68068"
+        }
+      ]
+    },
+    "diagnosis": "PL-66590 (merged 2026-11-18, PR #3507) added a stored-XSS sanitizer for HTML Editor values that rejected the save whenever it removed anything outside a short style-property allowlist. Validation also runs on restore, so content saved for months (Terms & Conditions, invoice email templates, Word/Outlook/web-paste HTML) was rejected on re-save. Hotfix PL-68035 (PR #3586) widened the allowlist but kept the reject-on-any-removal rule, so further benign constructs still failed (empty style attrs from text-align:start, Google Fonts @import, position:absolute, <button>). Pre-release census only covered recent stock-field values; no log-only period, no per-account switch. Mitigated 2026-11-23 by turning the HtmlSanitization flag off in production (stored-XSS protection is OFF fleet-wide while disabled).",
+    "playbook": "1) Confirm the error text 'Field contains malicious values.' on an HTML Editor save/send-email. 2) Check whether the HtmlSanitization feature flag is on in production; PR #3590 (PL-68068) defaults it to off, so if a release re-enabled it, that is the trigger. 3) Mitigation: turn HtmlSanitization off in production and have SWAT/customer retry. 4) Root-cause fix is PL-68059: reject only on attack signals (script, event handlers, script URLs, form actions, <object>/<svg>/<base>) and clean everything else; ship in log-only mode for a clean week before enforcing. 5) Accounts hit in the 2026-11 incident: hardscapecontractors, CPVUSA, FloorsETC, Duraline Systems.",
+    "fix_status": "mitigated",
+    "fix_jira": "PL-68059",
+    "fix_template": null,
+    "confidence": 0.95,
+    "last_notified_at": null,
+    "references": [
+      "https://method.atlassian.net/wiki/spaces/SD/blog/2025/06/30/133496969/Post-Incident+Report",
+      "https://method.atlassian.net/browse/PL-68059",
+      "https://method.atlassian.net/browse/PL-66590",
+      "https://method.atlassian.net/browse/PL-68035",
+      "https://method.atlassian.net/browse/PL-68068"
+    ]
+  },
+  {
+    "id": "ki-legacy-authservice-cryptographicexception-handle-invalid",
+    "title": "Legacy authservice 500s \"CryptographicException: The handle is invalid\" (RijndaleEncryptor thread-safety) cause fleet-wide sign-in outage (PL-63706)",
+    "first_seen": "2026-06-16T05:18:00Z",
+    "last_seen": "2026-06-16T09:30:00Z",
+    "occurrences": 1,
+    "match": {
+      "channels": [
+        "alert-system",
+        "alert-runtime-monitoring",
+        "swat"
+      ],
+      "any_of": [
+        {
+          "contains": "The handle is invalid"
+        },
+        {
+          "contains": "RijndaleEncryptor"
+        },
+        {
+          "contains": "PL-63706"
+        },
+        {
+          "regex": "CryptographicException.*EncryptionHelper"
+        }
+      ]
+    },
+    "diagnosis": "A customer drove a high sustained rate into the public SOAP API, which (pre-cache) called legacy authservice /api/Authenticate once per request against the single authservice worker on prod-new-05. IEncryptor->EncryptionHelper was Ninject-transient, so a new RijndaleEncryptor + Rfc2898DeriveBytes was built per request; a static Rfc2898DeriveBytes _secretKey was read/reassigned under only instance-level locks and native CSP handles were never disposed. Concurrency corrupted the HMAC handle, throwing CryptographicException 'The handle is invalid' in the constructor and failing every IEncryptor-dependent endpoint. The IIS health check doesn't exercise crypto, so the wedged worker stayed in the LB; signin failed fleet-wide (prod-new5 + prod-new6) ~02:00-05:30 EDT until the authservice app pool was recycled. 2,464 exceptions 01:18-12:10 EDT.",
+    "playbook": "1) Grep authservice logs (prod-new-05) / signin error spans for 'CryptographicException: The handle is invalid'. 2) Immediate mitigation: recycle the authservice IIS app pool (clears it instantly). 3) Check for an inbound public SOAP API request burst as the amplifier (2-minute auth cache now in place). 4) Code fixes: legacy-authentication-api PR #112 (IEncryptor InSingletonScope) and legacy-common-core PR #712 (remove shared static, dispose handles, then Legacy.Common.Legacy nuget bump). 5) Deep health check exercising encrypt/decrypt tracked in PL-63706; periodic memory/request recycle added on the pool.",
+    "fix_status": "mitigated",
+    "fix_jira": "PL-63706",
+    "fix_template": null,
+    "confidence": 0.95,
+    "last_notified_at": null,
+    "references": [
+      "https://method.atlassian.net/wiki/spaces/SD/blog/2025/06/30/133496969/Post-Incident+Report",
+      "https://method.atlassian.net/browse/PL-63706",
+      "https://github.com/methodcrm/legacy-authentication-api/pull/112",
+      "https://github.com/methodcrm/legacy-common-core/pull/712"
+    ]
+  },
+  {
+    "id": "ki-mobile-android-tablet-runtime-scroll-overscroll-contain",
+    "title": "Method mobile app: runtime pages won't scroll on Samsung Android tablets (Kanban overscroll-behavior-y:contain applied to shared #runtimeContainer)",
+    "first_seen": null,
+    "last_seen": null,
+    "occurrences": 1,
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "overscroll-behavior"
+        },
+        {
+          "contains": "runtimeContainer"
+        },
+        {
+          "regex": "(?i)android tablet.*(scroll|swipe)"
+        },
+        {
+          "regex": "(?i)(can't|cannot|unable to|won't|not) scroll.*runtime"
+        }
+      ]
+    },
+    "diagnosis": "The Kanban mobile card-movement change added `overscroll-behavior-y: contain` to `#runtimeContainer` in the shared runtime template. On Android tablets #runtimeContainer is not the element that owns the full-page scroll, so the containment rule stopped swipe gestures reaching the scrolling parent and every runtime page (not just Kanban) stopped scrolling; Dashboard, taps and navigation still worked. Not reproducible on Android phones or iPads. Duration ~2.5h. The PIR does not record the incident date (the block sits between the 2026-08-26 and 2026-11-20 PIRs), so first_seen/last_seen are left null rather than guessed.",
+    "playbook": "1) Symptom: mobile-app runtime pages won't scroll on Android tablets (Samsung) while Dashboard scrolls; no server-side error expected. 2) Check recent m-one/runtime-template CSS changes for `overscroll-behavior` (or other scroll-containment rules) on `#runtimeContainer` or another shared container. 3) Fix applied in the PIR: remove the global rule from the shared runtime container and keep containment only inside the phone-width breakpoint. 4) Test on an Android tablet specifically; phones and iPads do not reproduce.",
+    "fix_status": "resolved",
+    "fix_jira": null,
+    "fix_template": null,
+    "confidence": 0.95,
+    "last_notified_at": null,
+    "references": [
+      "https://method.atlassian.net/wiki/spaces/SD/blog/2025/06/30/133496969/Post-Incident+Report"
+    ]
+  },
+  {
+    "id": "ki-rolling-deploy-deregisters-last-healthy-alb-target",
+    "title": "Rolling Ansible deploy failure leaves ALB target group with one/zero healthy targets: preferences near-outage (no min-healthy guard on deregister)",
+    "first_seen": "2026-06-16T12:53:00Z",
+    "last_seen": "2026-06-16T12:55:00Z",
+    "occurrences": 1,
+    "match": {
+      "channels": [
+        "alert-system",
+        "alert-runtime-monitoring",
+        "swat"
+      ],
+      "any_of": [
+        {
+          "regex": "(?i)preferences.*(unhealthy|healthy) ?(host|target)"
+        },
+        {
+          "regex": "(?i)target group.*(0|zero|no) healthy"
+        },
+        {
+          "regex": "(?i)msl-prod-[345].*deregist"
+        }
+      ]
+    },
+    "diagnosis": "The serial:1 rolling playbook deregisters each node from its ALB target group before deploying and re-registers once healthy. On 2026-06-16 the preferences deploy succeeded on msl-prod-3, then deregistered msl-prod-4 and failed at 'Deploy files', leaving only msl-prod-3 serving; a retry would deregister msl-prod-3 too and take preferences fully offline. No guard prevented removing the last healthy target. (PIR times are 'EST' 08:53-08:55; converted assuming EDT = UTC-4.)",
+    "playbook": "1) If an HTTP service on msl-prod-* drops to one healthy ALB target after a deploy, check which node is deregistered and whether its Deploy files step failed; re-register/redeploy that node manually. 2) Do NOT blind-retry an old playbook without the guard. 3) Fix (done, all prod HTTP-service playbooks): pre-deploy check refuses to deregister unless at least 2 targets are healthy (override exists for intentional single-node maintenance). 4) msl-prod-5 added to the preferences pool for redundancy.",
+    "fix_status": "resolved",
+    "fix_jira": null,
+    "fix_template": null,
+    "confidence": 0.95,
+    "last_notified_at": null,
+    "references": [
+      "https://method.atlassian.net/wiki/spaces/SD/blog/2025/06/30/133496969/Post-Incident+Report"
+    ]
   }
 ]
