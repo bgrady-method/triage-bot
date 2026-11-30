@@ -2384,5 +2384,27 @@
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error @account_name:garagedoorworks2 -- expect status-0 / 'Network Error' concentrated in one session, 0 server-side errors for the account and 0 ms-gateway-api errors; multi-session or real 4xx/5xx means this FA does NOT apply",
     "recommendation": "Scoped to the account. Re-verify each fire. Same structural fix as the other per-account status-0 FAs on 77419271 (require >=2 distinct sessions or exclude http.status_code:0)."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-11-30-ltspec-single-session-verizon-mobile-network-drop-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: ltspec"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 went to Warn on @account_name:ltspec at 19:28:11Z and Recovered at 19:31:11Z (DD events API, degraded cycle). DD logs service:method-ui status:error @account_name:ltspec 2026-11-30T19:10:00Z-19:40:00Z returned 55 events. 48/55 came from ONE native-mobile session (634c7242, MobileNative) on Verizon Business (ISP-type ASN), spanning 19:15-19:33Z. 39 of those were http.status_code 0 XHRs (runtime analytics, datatable/grid, gateway/documents) plus 'Network/connection error detected: TIMEOUT' console errors. The other 7 events came from two unrelated sessions (5 ResizeObserver browser noise; 2 on Sonic Telecom). Server side was clean: 0 non-method-ui error logs for the account, 0 ms-gateway-api and 0 runtime-core-api error logs in the window. 0 account errors in the same window 24h earlier; >=200 over the prior 7d (query cap; dominated by one other session), so the account has a chronic client-noise background. A phone whose connection dropped while the app kept firing requests. Not a Method outage. Same shape as fa-2026-11-25-fireandiceheatingandairconditioning.",
+    "silence_for": "24h",
+    "first_seen": "2026-11-30T19:28:11Z",
+    "last_seen": "2026-11-30T19:28:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error @account_name:ltspec -- expect status-0 errors concentrated in one mobile/cellular session, 0 server-side errors for the account; multi-session or real 4xx/5xx means this FA does NOT apply",
+    "recommendation": "Scoped to the account. Re-verify each fire. Same structural fix as the other per-account status-0 FAs on 77419271 (require >=2 distinct sessions or exclude http.status_code:0)."
   }
 ]
