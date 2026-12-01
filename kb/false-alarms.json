@@ -2033,8 +2033,8 @@
     "reason": "Monitor 77419271 fired on @account_name:tanfirealarms: Triggered 20:55:11Z -> Recovered 21:00:11Z (DD events API, degraded cycle; the 21:01:11Z last_triggered_ts is the recovery-transition artifact). DD logs service:method-ui status:error *xhr* @account_name:tanfirealarms 2026-11-24T20:45:00Z-21:02:00Z returned 66 events (full set; limit 200), 20:52-20:56Z. All 66 were http.status_code 0 / error.origin network, application_type Portal on tanfirealarms.methodportal.com (customer portal). They came from 7 user_identities in 9 sessions, and 100% egressed from cloud-hosting ASNs: AS8075 Microsoft (Virginia 44, Washington 10) and AS14618 Amazon us-east-1 (12). No residential, cellular or office ISP. Endpoints were spread across the portal bootstrap: screen-runtime template 13, account portaldata 11, apps LegacyPermissions 4, learning/progress, preferences external/Account, portal navigation, system GetSessionData. Server side was clean: 0 non-method-ui error logs for tanfirealarms and 0 ms-gateway-api error logs 20:45-21:02Z. Platform-wide method-ui XHR errors 20:50-20:58Z were 133 across 39 accounts, tanfirealarms 66 of them; the other 67 were normal background (93 / 40 accounts in the same window 24h earlier). So nothing broke platform-wide; the drops are local to clients on that one portal. Most likely reading is portal links opened from cloud egress, such as email link-scanners (Defender Safe Links-style detonation) or a cloud-desktop fleet, aborting page loads. Caveat: 7 real user_identities is more than the single-session precedents. If this account fires again with multiple users from a residential/office ASN, or with real 4xx/5xx, treat it as a real portal issue. ki-2026-05-21-gateway-microservices-timeout match_kb hit rejected (generic clause, 0 gateway errors). Related: fa-2026-11-22-crotega-azure-hosted-public-app-analytics-beacon-noise (hosting-ASN public-page aborts).",
     "silence_for": "24h",
     "first_seen": "2026-11-24T20:55:11Z",
-    "last_seen": "2026-12-01T18:46:11Z",
-    "occurrences": 2,
+    "last_seen": "2026-12-01T20:14:11Z",
+    "occurrences": 3,
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error *xhr* @account_name:tanfirealarms -- expect 100% http.status_code 0, 100% hosting ASN (AS8075/AS14618), Portal app, 0 server-side errors; residential/office ASN egress, real 4xx/5xx, or a platform-wide co-rise means this FA does NOT apply",
     "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21. Lower certainty than the single-session FAs (multi-user), so re-verify every fire. The structural fix remains excluding @http.status_code:0 from the 77419271 monitor query; that would have suppressed both fires this cycle.",
@@ -2558,5 +2558,27 @@
     "notes": [
       "2026-12-01 19:10Z triage (degraded cycle, hash 84c9db22eb4949d6): seeded from this fire plus the verified 2026-11-25 fire. Earlier 2026-11-19 21:15Z fire was not re-queried (needs-human 0.4, magnitude unverified) so it is not counted here."
     ]
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-01-shewscontractinginc-single-session-shaw-mobilenative-network-drop-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: shewscontractinginc"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 Warn on @account_name:shewscontractinginc at 21:01:11Z, Recovered 21:02:11Z (DD events API, degraded cycle; never reached Triggered). DD logs service:method-ui status:error @account_name:shewscontractinginc 20:50-21:06Z returned 66 events (full set, limit 1000). 64 of 66 came from ONE MobileNative session (8885c1e6) and one user identity on Shaw Communications AS6327 residential broadband in Nanaimo BC, 20:54-21:00Z: 32 http.status_code 0 XHRs across the app bootstrap (sync/results firstsync 9, apps/manage LegacyPermissions 5, syncutil SyncStillValid 3, account banners/mission, emailmonitoring suspension, GetReleaseFeatureFlag) plus 30 'console error: Network Error' and a few ResizeObserver/Redux #7 noise lines. The other 2 events were a second user on TELUS. Server side clean: 0 non-method-ui error logs for the account 20:50-21:06Z, and ms-gateway-api APM errors (sum:trace.aspnet_core.request.errors{env:prod,service:gateway}) were 1 in 20:50-21:06Z vs 2 in the same window 24h earlier. One device lost its connection; Method was not down. ki-2026-05-21-gateway-microservices-timeout matched only on the generic 'Unusual number of XHR errors for account' clause and is refuted (gateway clean).",
+    "silence_for": "24h",
+    "first_seen": "2026-12-01T21:01:11Z",
+    "last_seen": "2026-12-01T21:01:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error @account_name:shewscontractinginc -- expect status-0 / 'Network Error' concentrated in one session/user within minutes, 0 server-side errors for the account; multi-session or real 4xx/5xx means this FA does NOT apply",
+    "recommendation": "Scoped to the account. Re-verify each fire. Same structural monitor fix as the other per-account status-0 FAs on 77419271: require >=2 distinct sessions or exclude http.status_code:0."
   }
 ]
