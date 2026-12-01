@@ -1536,8 +1536,8 @@
     "reason": "Monitor avg(last_10m):p95:trace.aspnet.request{service:default_web_site/reportgenerationapi,env:prod} > 5. Re-query showed max p95 0.746s, fully recovered; 0 ES hits for reportgenerationapi/ReportGeneration in window. Distinct from the separate unfiled innuwindow2 DevExpress-layout/SQL-schema bug on monitor 316587947 (error-rate, not this p95-latency monitor) -- do not conflate.",
     "silence_for": "24h",
     "first_seen": "2026-09-03T20:29:38Z",
-    "last_seen": "2026-11-29T22:27:38Z",
-    "occurrences": 31,
+    "last_seen": "2026-12-01T10:29:38Z",
+    "occurrences": 34,
     "notes": [
       {
         "ts": "2026-11-20T10:40:38Z",
@@ -2456,5 +2456,49 @@
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error @account_name:peoplesutilitycorporation -- expect status-0 errors concentrated in one session/user, 0 server-side errors for the account; multi-session or real 4xx/5xx means this FA does NOT apply",
     "recommendation": "Scoped to the account. Re-verify each fire. Side note: the FeatureFlags fetch retried ~256 times in ~2 min while offline. A client retry without backoff inflates every network-drop FA on 77419271, so a backoff in method-platform-ui is worth considering. Structural monitor fix as for the other per-account status-0 FAs (require >=2 distinct sessions or exclude http.status_code:0)."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-01-rodytruckscenterofmiami-single-session-att-network-drop-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: rodytruckscenterofmiami"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 Triggered on @account_name:rodytruckscenterofmiami at 01:43:11Z (Recovered 01:48:11Z). DD logs service:method-ui status:error @account_name:rodytruckscenterofmiami 01:20-01:50Z returned 86 events, ALL from ONE MethodUI session (0be53151) on one Portal app view, Safari 26.3 on AT&T (AS7018, ISP). Every XHR error was status 0 (preferences GetReleaseFeatureFlag, apps/manage LegacyPermissions, apps/screen GetPortalOptions, account/learning/progress, preferences external/Account) plus 26 'console error: Network Error', all within 01:42:47-01:43:11Z (24 seconds). Server side clean: 0 non-method-ui error logs for the account, 0 ms-gateway-api and 0 runtime-core-api error logs fleet-wide 01:30-01:50Z. 10 method-ui error events for the account in the prior 24h. One client's connection dropped; Method was not down. ki-2026-05-21-gateway-microservices-timeout matched only on the generic 'Unusual number of XHR errors for account' clause and is refuted (0 gateway errors).",
+    "silence_for": "24h",
+    "first_seen": "2026-12-01T01:43:11Z",
+    "last_seen": "2026-12-01T01:43:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error @account_name:rodytruckscenterofmiami -- expect status-0 errors concentrated in one session/user within seconds, 0 server-side errors for the account; multi-session or real 4xx/5xx means this FA does NOT apply",
+    "recommendation": "Scoped to the account. Re-verify each fire. Same structural monitor fix as the other per-account status-0 FAs on 77419271: require >=2 distinct sessions or exclude http.status_code:0."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-01-watchdog-method-ws-apps-public-aspx-latency-story",
+    "match": {
+      "channels": [
+        "alert-system"
+      ],
+      "any_of": [
+        {
+          "contains": "Latency increased on the GET /public.aspx resource in method.ws/apps"
+        }
+      ]
+    },
+    "reason": "Monitor 236570583 ('New issue to review', events source:watchdog apm/infra by story_key) Triggered 2026-12-01T09:18:03Z on Watchdog story 9e4a7061-d9ca-5739-97f2-455ad7416309 'Latency increased on the GET /public.aspx resource in method.ws/apps' (story updates 09:17-09:58Z; monitor Recovered 10:29:03Z). APM spans service:method.ws/apps resource GET /public.aspx @duration:>3s 08:00-10:30Z: only 3 traces, all HTTP 200 -- 09:06:23Z globalpackage.method.ws 15.6s, 09:07:46Z totalfeeds.method.ws 18.9s, 09:46:36Z maverikoilsllc.method.ws 3.9s. p95 of trace.aspnet.request{service:method.ws/apps,resource_name:get_/public.aspx} median 0.2s over 127 1-min points; 376 hits in 2.5h; 0 request errors. Same window 11-30 had a 16.8s p95 max at 09:06Z (one 3.4s span) on similar traffic, so a ~09:06Z slow blip recurs daily. Two isolated slow-but-successful page loads, not a sustained regression.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-01T09:18:03Z",
+    "last_seen": "2026-12-01T09:18:03Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_apm",
+    "evidence_query": "spans service:method.ws/apps env:prod resource_name:\"GET /public.aspx\" @duration:>3s -- expect a handful of isolated HTTP 200 traces; p95:trace.aspnet.request{service:method.ws/apps,env:prod,resource_name:get_/public.aspx} median ~0.2s; sum:trace.aspnet.request.errors{same} ~0",
+    "recommendation": "Keyed on the story title text, not the bare monitor id, so it cannot shadow other 236570583 stories. If the median p95 moves, errors appear, or slow spans spread past a few tenants, treat it as real. The ~09:06Z slow blip on both 11-30 and 12-01 suggests a daily job on the method.ws host; worth a look if it grows."
   }
 ]
