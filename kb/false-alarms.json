@@ -2504,5 +2504,27 @@
     "evidence_source": "datadog_apm",
     "evidence_query": "spans service:method.ws/apps env:prod resource_name:\"GET /public.aspx\" @duration:>3s -- expect a handful of isolated HTTP 200 traces; p95:trace.aspnet.request{service:method.ws/apps,env:prod,resource_name:get_/public.aspx} median ~0.2s; sum:trace.aspnet.request.errors{same} ~0",
     "recommendation": "Keyed on the story title text, not the bare monitor id, so it cannot shadow other 236570583 stories. If the median p95 moves, errors appear, or slow spans spread past a few tenants, treat it as real. The ~09:06Z slow blip on both 11-30 and 12-01 suggests a daily job on the method.ws host; worth a look if it grows."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-01-appenninofoodusa-single-session-wifi-cellular-handoff-network-drop-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: appenninofoodusa"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 Warn on @account_name:appenninofoodusa at 13:53:11Z (Recovered 13:56:11Z; warn threshold 25, critical 40 per 5m). DD logs service:method-ui status:error *xhr* @account_name:appenninofoodusa 13:40-14:05Z returned 30 events, ALL from ONE MethodUI session (9ba701e3) / one user, Chrome 158 on macOS, all status 0 on POST /runtime/api/v2/dropdown/... within 13:50:21-13:53:04Z. The session's client IP flipped between Comcast (11 events) and T-Mobile USA (19 events) mid-burst, so the laptop was switching between Wi-Fi and a cellular hotspot. Server side clean: 0 non-method-ui error logs for the account and 0 runtime-core-api/ms-gateway-api error logs fleet-wide 13:40-14:00Z. 9 method-ui XHR error events for the account in the prior 7 days. One client's connection dropped; Method was not down. ki-2026-05-21-gateway-microservices-timeout matched only on the generic 'Unusual number of XHR errors for account' clause and is refuted (0 gateway errors).",
+    "silence_for": "24h",
+    "first_seen": "2026-12-01T13:53:11Z",
+    "last_seen": "2026-12-01T13:53:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error @account_name:appenninofoodusa -- expect status-0 errors concentrated in one session/user within minutes, 0 server-side errors for the account; multi-session or real 4xx/5xx means this FA does NOT apply",
+    "recommendation": "Scoped to the account. Re-verify each fire. Same structural monitor fix as the other per-account status-0 FAs on 77419271: require >=2 distinct sessions or exclude http.status_code:0."
   }
 ]
