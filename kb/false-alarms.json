@@ -2644,5 +2644,49 @@
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error *xhr* @account_name:upstakinc -- expect status-0 'Failed to load' concentrated in one session within minutes and 0 server-side errors; multi-session or real 4xx/5xx means this FA does NOT apply",
     "recommendation": "Scoped to the account. Re-verify each fire. Structural monitor fix shared with the other per-account status-0 FAs on 77419271: require >=2 distinct sessions or exclude network-origin/status-0 errors."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-02-alocetsystem-internal-staff-sequential-session-network-drop-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: alocetsystem"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 Warn on @account_name:alocetsystem (Method's own internal account) at 14:14:11Z on 2026-12-02. It recovered at 14:16:11Z and never reached Triggered. DD logs for service:method-ui status:error @account_name:alocetsystem, 14:02-14:18Z, returned 81 events (the full set). Of those, 46 were status-0 network errors from three sessions that did not overlap in time, each on a different ISP: Bell Canada 7bc873a3 (16 events, 14:07:47-14:08:14, including cdn.method.me version.json, so the CDN failed too), Reliance Jio IN f72d9428 (33 events, 14:10:45-14:12:42) and a Microsoft/Azure-ASN Portal session 630cc66e (21 events in 5 seconds, 14:14:06-14:14:11, which looks like a page unload). The other 35 events were benign ResizeObserver/console noise. Each drop hit the full bootstrap set of unrelated endpoints (preferences feature flags, LegacyPermissions, learning progress). Server side was clean. ms-gateway-api APM errors were 2 in 14:05-14:18Z vs 0 24h earlier. Platform-wide method-ui status-0 errors were 459 in that window vs 462 24h earlier, so the baseline was flat. Independent client network drops summed past the threshold; Method was not down. ki-2026-05-21-gateway-microservices-timeout matched only on its generic clause and is refuted.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-02T14:14:11Z",
+    "last_seen": "2026-12-02T14:14:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error @account_name:alocetsystem -- expect status-0 network errors in sessions on different ISPs that do not overlap in time, 0 gateway error rise, and platform-wide status-0 at baseline. Overlapping multi-session failures or real 4xx/5xx mean this FA does NOT apply",
+    "recommendation": "Scoped to the account. Re-verify each fire. Structural monitor fix shared with the other per-account status-0 FAs on 77419271: require >=2 distinct sessions or exclude network-origin/status-0 errors. Internal account: consider excluding alocetsystem from the monitor."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-02-stlouismo2-single-session-tmobile-portal-network-drop-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: stlouismo2"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 went to Warn on @account_name:stlouismo2 at 14:39:11Z on 2026-12-02, Triggered at 14:40:11Z and Recovered at 14:44:11Z. DD logs for service:method-ui status:error @account_name:stlouismo2, 14:27-14:46Z, returned 90 events (the full set). All 90 came from ONE Portal session (d2b906be) on the T-Mobile USA mobile network, St. Louis MO, between 14:38 and 14:39Z. 54 were status-0 XHR errors, spread evenly across the portal bootstrap endpoints (GetReleaseFeatureFlag 18, GetPortalOptions 9, LegacyPermissions 9, learning/progress 9, preferences external/Account 9). 36 were console 'Network Error'. The same endpoint set repeating 9 times is a client retry loop while offline. Server side was clean. ms-gateway-api APM errors were 3 in 14:27-14:46Z vs 3 24h earlier. Platform-wide method-ui status-0 errors were 449 in 14:30-14:44Z vs 481 24h earlier, so the baseline was flat. One mobile client lost its connection; Method was not down. ki-2026-05-21-gateway-microservices-timeout matched only on its generic clause and is refuted.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-02T14:39:11Z",
+    "last_seen": "2026-12-02T14:39:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error @account_name:stlouismo2 -- expect status-0 errors concentrated in one session within minutes and 0 server-side errors. Multi-session or real 4xx/5xx means this FA does NOT apply",
+    "recommendation": "Scoped to the account. Re-verify each fire. Structural monitor fix shared with the other per-account status-0 FAs on 77419271: require >=2 distinct sessions or exclude network-origin/status-0 errors."
   }
 ]
