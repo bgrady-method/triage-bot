@@ -1540,8 +1540,8 @@
     "reason": "Monitor avg(last_10m):p95:trace.aspnet.request{service:default_web_site/reportgenerationapi,env:prod} > 5. Re-query showed max p95 0.746s, fully recovered; 0 ES hits for reportgenerationapi/ReportGeneration in window. Distinct from the separate unfiled innuwindow2 DevExpress-layout/SQL-schema bug on monitor 316587947 (error-rate, not this p95-latency monitor) -- do not conflate.",
     "silence_for": "24h",
     "first_seen": "2026-09-03T20:29:38Z",
-    "last_seen": "2026-12-01T10:29:38Z",
-    "occurrences": 34,
+    "last_seen": "2026-12-02T10:29:38Z",
+    "occurrences": 37,
     "notes": [
       {
         "ts": "2026-11-20T10:40:38Z",
@@ -1610,6 +1610,10 @@
       {
         "ts": "2026-11-29T13:20:00Z",
         "note": "2026-11-29 degraded cycle (DD events API): monitor 316588178 Triggered 12:24:38Z, Warn 12:26:38Z, Triggered 12:30:38Z, Recovered 12:40:38Z (hash 057ec55b27c0df0f, sats 2aca59d0244e6119/cdbfd0e863eab396). max:trace.aspnet.request by resource_name: post_/api/v1/report/generate 34.73s @12:24:30Z and 37.62s @12:30:30Z, every other point under 3s; 25 hits 12:10-12:45Z; 0 trace.aspnet.request.errors; 0 DD logs. The slow requests were not indexed (sampled out), so the account is unknown. Indexed report/generate spans 12:25-12:33Z were 0.47-0.59s / 200. Two slow renders and no failure, so FA."
+      },
+      {
+        "ts": "2026-12-02T11:14:00Z",
+        "note": "2026-12-02 degraded cycle: 3 episodes, each FA (occ 34->37). (1) 00:51:38Z/Warn 00:59:38Z/01:03:38Z (hash e4ceeb852d7c3144, sats 6d1d48da44f5a7a9, 76fa8fe0aaa75ab9): max:trace.aspnet.request by resource 00:30-01:20Z = 13 points >5s on post_/api/v1/report/generate. 10 of the 42-47s renders were ONE classic page load, GET /accountpages/thestoragegroup/screenid956.aspx (trace 6b0f668e00000000f79627a818eafc22, 223s), which generated 5 reports back to back. This is probably the source of the recurring ~43-45s spike values seen since 11-21. Outlier: one 756.8s (12.6 min) render at 00:50:34Z returned 200 (trace 6b0f6b5a000000008010770cb760be3b, runtime-core action, tenant Mongo db vietnamesedistrictofthecandma, sales-receipt report; child SQL spans <1s total, so the time was spent rendering, not in SQL). (2) 05:25:38Z (62053718dbce7fa3): 64.1s + 63.6s renders, same vietnamesedistrictofthecandma tenant, both 200. (3) 10:29:38Z/Warn 10:37:38Z/10:38:38Z (8de3a106a1c722dd, sats e00bff5b61a714d0, b5da31da29f04269): 38.4s @10:25:30Z, 45.9s @10:28:40Z, not indexed. sum:trace.aspnet.request.errors = 0 for 00:30-11:00Z, 0 DD logs, and error-rate monitor 316587947 did not fire (last 11-30). Slow renders with no failures, so FA."
       }
     ]
   },
@@ -2190,11 +2194,17 @@
     "reason": "Monitor 236570583 ('New issue to review', Watchdog story) fired 2026-11-28T10:38:03Z on Watchdog story b1c04832-8d48-5d65-87d6-2e759255f55c: 'Latency increased on the POST /api/v1/report/generate resource in default_web_site/reportgenerationapi' (5 story events 10:37:40-11:07:19Z). p95:trace.aspnet.request{service:default_web_site/reportgenerationapi,env:prod} 09:30-11:15Z: max 44.1s @10:28Z on post_/api/v1/report/generate, 53 hits total (~1/min), 0 trace errors, 0 DD status:error logs. The same shape appeared on 2026-11-27 (39.9s @10:25Z). The same signal also tripped 316588178 at 10:26:38Z (fa-2026-09-03-reportgenerationapi-p95-latency-monitor-noise). One heavy report generation on near-zero traffic; Watchdog flags it as a latency story.",
     "silence_for": "24h",
     "first_seen": "2026-11-28T10:38:03Z",
-    "last_seen": "2026-11-28T10:38:03Z",
-    "occurrences": 1,
+    "last_seen": "2026-12-02T05:40:03Z",
+    "occurrences": 2,
     "evidence_source": "datadog_apm",
     "evidence_query": "p95:trace.aspnet.request{service:default_web_site/reportgenerationapi,env:prod} by {resource_name} -- expect a single-request spike on post_/api/v1/report/generate with ~1 hit/min and 0 errors (sum:trace.aspnet.request.errors{...} ~0)",
-    "recommendation": "Keyed on the story title, not the bare monitor id, so it cannot shadow other 236570583 stories. Third low-signal Watchdog latency story paging alert-system in 8 days (after sync-xero heartbeat and approutine basic.publish). Consider excluding reportgenerationapi from the 236570583 Watchdog query, or adding a minimum hit-rate floor. If report/generate latency recurs with real volume or errors, this FA does not apply: check the separate innuwindow2 / vpnz / 'Report is Empty' reportgen classes."
+    "recommendation": "Keyed on the story title, not the bare monitor id, so it cannot shadow other 236570583 stories. Third low-signal Watchdog latency story paging alert-system in 8 days (after sync-xero heartbeat and approutine basic.publish). Consider excluding reportgenerationapi from the 236570583 Watchdog query, or adding a minimum hit-rate floor. If report/generate latency recurs with real volume or errors, this FA does not apply: check the separate innuwindow2 / vpnz / 'Report is Empty' reportgen classes.",
+    "notes": [
+      {
+        "ts": "2026-12-02T11:14:00Z",
+        "note": "2026-12-02 degraded cycle: 236570583 Triggered 05:40:03Z (hash 1432569d0331817b). The Watchdog story 4f85d981 opened 05:39:09Z on post_/api/v1/report/generate. Cause: two 64s renders at 05:24/05:30Z (vietnamesedistrictofthecandma), both 200, 0 errors. Same episode as 316588178 05:25:38Z (62053718dbce7fa3)."
+      }
+    ]
   },
   {
     "target": "false-alarms",
@@ -2278,11 +2288,17 @@
     "reason": "Monitor 236570583 ('New issue to review', events source:watchdog apm/infra by story_key) fired 2026-11-30T14:04:03Z on Watchdog story 0c0a41f7-340f-5dd6-9d38-5a80ab09aafd: 'Latency increased on the POST /v1 resource in ms-documents-api'. p95 of trace.aspnet_core.request{service:ms-documents-api,resource_name:post_/v1} flat 4-5ms in every 15-min bucket 10:00-14:00Z, p99 7-44ms; traffic in line with the same Monday last week. The story was driven by 2 outlier spans on prod-msl-07 at 13:56:36Z/13:56:44Z (28.2s, 20.1s, HTTP 499 client-closed), both one account's uploads (gateway POST /documents/firestationfurniture, client cancelled at 10.7s/2.6s). Both finished together at 13:57:04Z. 0 ms-documents-api error logs/request errors 13:30-14:15Z.",
     "silence_for": "24h",
     "first_seen": "2026-11-30T14:04:03Z",
-    "last_seen": "2026-11-30T14:04:03Z",
-    "occurrences": 1,
+    "last_seen": "2026-12-02T03:15:03Z",
+    "occurrences": 2,
     "evidence_source": "datadog_apm",
     "evidence_query": "p95:trace.aspnet_core.request{env:prod,service:ms-documents-api,resource_name:post_/v1} -- expect single-digit ms; spans service:ms-documents-api @duration:>1s -- expect a handful of single-account 499s; sum:trace.aspnet_core.request.errors{env:prod,service:ms-documents-api} ~0",
-    "recommendation": "Keyed on the story title text, not the bare monitor id, so it cannot shadow other 236570583 stories. If p95 (not just max) moves or errors appear, treat it as real. The 2 upload requests both released at 13:57:04Z, which hints at a short shared block on prod-msl-07. Re-check that host if this story repeats with more than one account."
+    "recommendation": "Keyed on the story title text, not the bare monitor id, so it cannot shadow other 236570583 stories. If p95 (not just max) moves or errors appear, treat it as real. The 2 upload requests both released at 13:57:04Z, which hints at a short shared block on prod-msl-07. Re-check that host if this story repeats with more than one account.",
+    "notes": [
+      {
+        "ts": "2026-12-02T11:14:00Z",
+        "note": "2026-12-02 degraded cycle: 236570583 Triggered 03:15:03Z and 03:17:03Z (hash e3f89426e76883ba, sat 411fe68a00c176bc). Story d51e5872 (ms-documents POST /v1) fired alongside story 2f15c763 (ms-account-api GET /health/heartbeat). p95 ms-documents post_/v1 02:30-03:30Z: 5.25s @03:04:40Z and 3.0s @03:06:20Z, otherwise <2s. 0 error logs. The story re-posted every ~10 min until 05:38Z, but the monitor only notified at 03:15/03:17."
+      }
+    ]
   },
   {
     "target": "false-alarms",
@@ -2580,5 +2596,49 @@
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error @account_name:shewscontractinginc -- expect status-0 / 'Network Error' concentrated in one session/user within minutes, 0 server-side errors for the account; multi-session or real 4xx/5xx means this FA does NOT apply",
     "recommendation": "Scoped to the account. Re-verify each fire. Same structural monitor fix as the other per-account status-0 FAs on 77419271: require >=2 distinct sessions or exclude http.status_code:0."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-02-watchdog-ms-account-heartbeat-latency-story",
+    "match": {
+      "channels": [
+        "alert-system"
+      ],
+      "any_of": [
+        {
+          "contains": "Latency increased on the GET /health/heartbeat resource in ms-account-api"
+        }
+      ]
+    },
+    "reason": "Watchdog story 2f15c763 'Latency increased on the GET /health/heartbeat resource in ms-account-api' surfaced via catch-all monitor 236570583 at 03:15:03Z (2026-12-02, degraded cycle). max:trace.aspnet_core.request{service:ms-account-api,resource_name:get_/health/heartbeat} 02:30-03:30Z had 1 point >0.5s: 1.73s @03:03:00Z. Every other point was ms-scale. 0 error logs on ms-account-api 02:45-03:30Z. It co-occurred with a 5.25s ms-documents POST /v1 blip @03:04:40Z, which suggests a brief host hiccup. Health-check latency only, with no user-facing requests affected.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-02T03:15:03Z",
+    "last_seen": "2026-12-02T03:15:03Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_apm",
+    "evidence_query": "max:trace.aspnet_core.request{service:ms-account-api,env:prod,resource_name:get_/health/heartbeat} -- expect a single sub-2s blip and 0 error logs; sustained >1s or errors on non-health resources means this FA does NOT apply",
+    "recommendation": "Exclude /health/* resources from Watchdog-story alerting on monitor 236570583 (same fix as the sync-xero / ms-tags heartbeat story FAs)."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-02-upstakinc-single-session-converge-isp-network-drop-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: upstakinc"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 Warn on @account_name:upstakinc at 22:13:11Z (2026-12-01), Recovered 22:17:11Z. It never reached Triggered. DD logs service:method-ui status:error *xhr* @account_name:upstakinc 21:50-22:25Z returned 29 events (full set). 27 of the 29 came from ONE session (afd11582) on Converge ICT AS17639 residential broadband (PH), in 22:11-22:12Z. All were error.stack 'Failed to load' / origin network with no HTTP status, spread across unrelated endpoints (tags suggestions 7, runtime grid 8, documents 4, syncutil 2, datatable 3, appribbon 1). The other 2 were a second session on T-Mobile at 21:59Z. Server side was clean: 0 non-method-ui error logs for the account, and ms-gateway-api APM errors were 8 in 22:00-22:20Z vs 3 24h earlier (single digits). Other accounts' XHR errors 22:08-22:16Z were spread thin (max 4 per account). One client lost its connection; Method was not down. ki-2026-05-21-gateway-microservices-timeout matched only on the generic clause and is refuted.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-01T22:13:11Z",
+    "last_seen": "2026-12-01T22:13:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error *xhr* @account_name:upstakinc -- expect status-0 'Failed to load' concentrated in one session within minutes and 0 server-side errors; multi-session or real 4xx/5xx means this FA does NOT apply",
+    "recommendation": "Scoped to the account. Re-verify each fire. Structural monitor fix shared with the other per-account status-0 FAs on 77419271: require >=2 distinct sessions or exclude network-origin/status-0 errors."
   }
 ]
