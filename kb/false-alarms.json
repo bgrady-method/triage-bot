@@ -3003,7 +3003,7 @@
     "occurrences": 1,
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error @account_name:saturnelectricalservices -- expect status_code 0 / network errors only, one dominant session, 0 server-side errors; multiple concurrent sessions or real 4xx/5xx means this FA does NOT apply",
-    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout, which match_kb.py hit only on the bare monitor id. This continues the 2026-12-03 run of single-user status-0 fires on 77419271 (7 today). The structural fix is still to require >=2 distinct sessions or exclude http.status_code:0 in the monitor query."
+    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout, which match_kb.py hit only on the bare monitor id. This continues the 2026-12-03 run of single-user status-0 fires on 77419271 (9 primary fires today, 8 of them since 14:00Z). The structural fix is still to require >=2 distinct sessions or exclude http.status_code:0 in the monitor query."
   },
   {
     "target": "false-alarms",
@@ -3025,6 +3025,6 @@
     "occurrences": 1,
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error @account_name:sitepieces2 -- expect status_code 0 + 'Request aborted' from one user's back-to-back sessions, 0 server-side errors; concurrent independent users or real 4xx/5xx means this FA does NOT apply",
-    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout, which match_kb.py hit only on the bare monitor id. This continues the 2026-12-03 run of single-user status-0 fires on 77419271 (7 today). The structural fix is still to require >=2 distinct sessions or exclude http.status_code:0 in the monitor query."
+    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout, which match_kb.py hit only on the bare monitor id. This continues the 2026-12-03 run of single-user status-0 fires on 77419271 (9 primary fires today, 8 of them since 14:00Z). The structural fix is still to require >=2 distinct sessions or exclude http.status_code:0 in the monitor query."
   }
 ]
