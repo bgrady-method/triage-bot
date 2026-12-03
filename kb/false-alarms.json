@@ -3026,5 +3026,27 @@
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error @account_name:sitepieces2 -- expect status_code 0 + 'Request aborted' from one user's back-to-back sessions, 0 server-side errors; concurrent independent users or real 4xx/5xx means this FA does NOT apply",
     "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout, which match_kb.py hit only on the bare monitor id. This continues the 2026-12-03 run of single-user status-0 fires on 77419271 (9 primary fires today, 8 of them since 14:00Z). The structural fix is still to require >=2 distinct sessions or exclude http.status_code:0 in the monitor query."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-03-brandxmetalsinc2-msft-hosted-automated-portal-load-aborted-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: brandxmetalsinc2"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 triggered at 18:07:11Z on @account_name:brandxmetalsinc2, went Warn at 18:11:11Z and recovered at 18:12:11Z (DD events API, degraded cycle). The account's method-ui errors (17:50-18:20Z, limit 200) returned 64 events. 63 of the 64 came from the Microsoft Corporation hosting ASN (AS8075). Two portal visitor identities produced 5 short sessions in 18:06:03-18:07:23Z, each lasting about 2-10s. Visitor fdcd5159 alone used 4 distinct Microsoft egress IPs and 2 Chrome versions (151 and 153) within about 80s. That fits an automated link scanner or email-security detonation of the customer payment portal (brandxmetalspay.methodportal.com, application_type Portal), not a human. The errors were 45 status-0 XHRs plus 12 'Request aborted' console errors on startup calls (GetReleaseFeatureFlag, portaldata, preferences/external/Account, LegacyPermissions, screenruntime, runtime load). The only non-Microsoft event was 1 MethodUI error from a Charter user at 17:55Z. The server side was clean: 0 non-method-ui error logs mentioning the account in 17:50-18:20Z. Gateway APM (sum:trace.aspnet_core.request.errors{env:prod,service:gateway}) for 18:00-18:30Z: 3 errors on 140,340 hits. The same window 24h earlier had 3 on 127,888, so the gateway was at baseline. This was not a Method outage.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-03T18:07:11Z",
+    "last_seen": "2026-12-03T18:07:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error @account_name:brandxmetalsinc2 -- expect status_code 0 + 'Request aborted' from short Portal sessions on the Microsoft Corporation ASN with rotating IPs/Chrome versions, 0 server-side errors; real 4xx/5xx or errors from non-hosting ISPs means this FA does NOT apply",
+    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout, which match_kb.py hit only on the bare monitor id. This is the 11th primary 77419271 fire on 2026-12-03, and it is another status-0-only fire (compare sitepieces2 15:49Z, also on the Microsoft ASN). Excluding http.status_code:0, or excluding hosting-type ASNs (network.client.geoip.as.type:hosting) on Portal traffic, in the monitor query would remove this class."
   }
 ]
