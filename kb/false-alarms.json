@@ -2981,11 +2981,14 @@
     "reason": "Monitor 77419271 (>40 critical / >25 warn XHR errors per 5min by @account_name) went Warn at 14:41:11Z on @account_name:fujimats and recovered at 14:46:11Z (DD events API, degraded cycle). The account's method-ui errors (14:28-14:50Z, limit 200) returned 61 events between 14:28:08 and 14:49:47Z, and 45 of them came from ONE session (c9cb13b5-...; 4 sessions total), on Comcast Cable (dominant session); AT&T and Beanfield for the minor sessions. 44 http.status_code 0. 45/61 came from ONE session on Comcast. The status-0 calls were runtime POST datatable/e48d806b-... (x29 of 34 on that URL). The remaining non-XHR noise was 'ResizeObserver loop completed' x11 and Minified Redux error #7 x5, both benign and seen chronically. APM spans for @http.url_details.host:fujimats.method.me in 14:27-14:50Z: 22, all status ok (runtime-core-api 7, nonprod/apps 12, methodportal 3), so the server handled the requests it received without error. Server side was clean: 0 non-method-ui error logs mentioning the account in 14:00-14:55Z. Gateway aspnet_core errors in 14:00-15:00Z were 23, all 500s on blocked-resource x16 (the internal-route guard) and authentication/qr/register + tokens; none were on the preferences/runtime paths. One user's network dropped; this was not a Method outage.",
     "silence_for": "24h",
     "first_seen": "2026-12-03T14:41:11Z",
-    "last_seen": "2026-12-03T14:41:11Z",
-    "occurrences": 1,
+    "last_seen": "2026-12-04T18:45:11Z",
+    "occurrences": 2,
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error @account_name:fujimats -- expect status_code 0 / network errors only, one dominant session, 0 server-side errors; multiple concurrent sessions or real 4xx/5xx means this FA does NOT apply",
-    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout, which match_kb.py hit only on the bare monitor id. This is one of 5 single-session status-0 fires on 77419271 in 14:12-14:41Z on 2026-12-03. The structural fix is still to require >=2 distinct sessions or exclude http.status_code:0 in the monitor query."
+    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout, which match_kb.py hit only on the bare monitor id. This is one of 5 single-session status-0 fires on 77419271 in 14:12-14:41Z on 2026-12-03. The structural fix is still to require >=2 distinct sessions or exclude http.status_code:0 in the monitor query.",
+    "recurrence_notes": [
+      "2026-12-04 18:45:11Z Warn (recovered 18:47:11Z): 54 method-ui errors 18:25-18:55Z, 41 from ONE session (d86b9489-...; 4 sessions), Comcast dominant, 38 status 0, same runtime POST datatable/e48d806b-... URL (x30) + ResizeObserver x6 / Redux #7 x2. 0 server-side errors; gateway APM errors 18-19Z 15 vs 17 24h ago. Same mechanism -- FA re-applies."
+    ]
   },
   {
     "target": "false-alarms",
@@ -3052,5 +3055,27 @@
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error @account_name:brandxmetalsinc2 -- expect status_code 0 + 'Request aborted' from short Portal sessions on the Microsoft Corporation ASN with rotating IPs/Chrome versions, 0 server-side errors; real 4xx/5xx or errors from non-hosting ISPs means this FA does NOT apply",
     "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout, which match_kb.py hit only on the bare monitor id. This is the 11th primary 77419271 fire on 2026-12-03, and it is another status-0-only fire (compare sitepieces2 15:49Z, also on the Microsoft ASN). Excluding http.status_code:0, or excluding hosting-type ASNs (network.client.geoip.as.type:hosting) on Portal traffic, in the monitor query would remove this class."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-04-saiprograms-single-session-att-mobile-portal-network-drop-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: saiprograms"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 (>40 critical / >25 warn XHR errors per 5min by @account_name) Triggered at 18:43:11Z on @account_name:saiprograms and recovered at 18:48:11Z (DD events API, degraded cycle). method-ui errors for the account 18:25-18:55Z: 252 events, 247 from ONE session (27b3543d-...), one AT&T (AS7018) mobile IPv6 client, Safari 26.2, on the customer portal saiprograms.methodportal.com; 190 of them in the single minute 18:42Z. Errors were http.status_code 0 / 'console error: Network Error' on page-bootstrap calls (apps/screen/GetPortalOptions, preferences/v3/GetReleaseFeatureFlag x2 flags, apps/manage/saiprograms/LegacyPermissions), each repeated ~20x -- a retry loop on a dead connection. Platform-side clean: only 1 other account had a GetPortalOptions status-0 in 18:35-18:55Z; other-account status-0 total 429 vs 388 same window 24h ago; gateway aspnet_core errors 18-19Z 15 vs 17 24h ago; 0 server-side error logs mentioning the account. One portal user's mobile connection dropped; not a Method outage.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-04T18:43:11Z",
+    "last_seen": "2026-12-04T18:43:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error @account_name:saiprograms -- expect status_code 0 / Network Error only, one dominant session, 0 server-side errors; multiple concurrent sessions or real 4xx/5xx means this FA does NOT apply",
+    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout. Structural fix still stands: require >=2 distinct sessions or exclude http.status_code:0 in monitor 77419271."
   }
 ]
