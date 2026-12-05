@@ -1560,8 +1560,8 @@
     "reason": "Monitor avg(last_10m):p95:trace.aspnet.request{service:default_web_site/reportgenerationapi,env:prod} > 5. Re-query showed max p95 0.746s, fully recovered; 0 ES hits for reportgenerationapi/ReportGeneration in window. Distinct from the separate unfiled innuwindow2 DevExpress-layout/SQL-schema bug on monitor 316587947 (error-rate, not this p95-latency monitor) -- do not conflate.",
     "silence_for": "24h",
     "first_seen": "2026-09-03T20:29:38Z",
-    "last_seen": "2026-12-05T12:26:38Z",
-    "occurrences": 42,
+    "last_seen": "2026-12-05T14:39:38Z",
+    "occurrences": 43,
     "notes": [
       {
         "ts": "2026-11-20T10:40:38Z",
@@ -1646,6 +1646,10 @@
       {
         "ts": "2026-12-05T12:26:38Z",
         "note": "2026-12-05 degraded cycle: monitor 316588178 Warn 12:26:38Z, Triggered 12:30:38Z, Warn 12:38:38Z, Recovered 12:40:38Z (hash 224d931fb733b38c + sats b103fca570564bde, 60c34590b712b47b). Max 1-min latency >3s only at 12:24:30Z (34.73s), 12:30:30Z (38.38s), 12:35:20Z (5.97s); hits per 10m 26/24/12/13 (12:05-12:45Z). 0 DD error logs 12:10-12:45Z. Same 35-45s single-render signature at low volume, so FA."
+      },
+      {
+        "ts": "2026-12-05T14:39:38Z",
+        "note": "2026-12-05 degraded cycle: monitor 316588178 Triggered 14:39:38Z, Warn 14:47:38Z, Recovered 14:48:38Z, Warn 15:03:38Z, Triggered 15:05:38Z (hash f90d5dcb9a868312 + sats fa2a2cf8798f494d, c8119d072395d976, 8be4bc8070758b93). max:trace.aspnet.request 14:25-15:08Z: >4s only at 14:32:40 (45.04s), 14:38:30 (35.43s), 14:39:30 (51.81s), 14:39:40-50 (6-7s), 15:01:30 (45.04s); 123 hits. Spans >30s: 51.6s render (trace 6b1421f700000000d4635f23a95e8ee4) called from classic cashadvantage1 screenid893 processjquerycallback; 45.08s render 15:00:50Z (trace 6b1427220000000019d0acb1804626af); all status 200. trace.aspnet.request.errors = 0 after 14:28Z. The separate 14:26:34Z fast 500 (twinlocustbarnsinc 'Report is Empty', error-rate 316587947, e7dcfc0779629d89) is outside the p95 trigger window and is a different mechanism. Slow successful renders, so FA."
       }
     ]
   },
