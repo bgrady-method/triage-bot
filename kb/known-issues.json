@@ -840,8 +840,8 @@
     "id": "ki-2026-05-24-runtime-core-rtc-p95-recurring",
     "title": "runtime-core-api RTC Screen Load / Action Execution p95 latency recurring spikes (latency-only, no errors)",
     "first_seen": "2026-05-23T17:54:29Z",
-    "last_seen": "2026-12-05T10:54:18Z",
-    "occurrences": 313,
+    "last_seen": "2026-12-05T11:13:20Z",
+    "occurrences": 314,
     "match": {
       "channels": [
         "alert-system",
@@ -1132,6 +1132,10 @@
       {
         "ts": "2026-11-30T21:12:33Z",
         "note": "2026-11-30 triage (degraded cycle, DD events API, hash ee0733f192a1690f): occ#309. Monitor 115456700 Triggered 20:32:20Z, Recovered 20:36:20Z, Triggered 20:41:20Z, Recovered 20:45:20Z (one group). evidence_query 20:20-21:00Z: 240 pts, 46 >3s (20:25:30-20:55:20Z), peak 7.05s @20:31:10Z; hits 33,044. service:runtime-core-api status:error env:prod: 0. APM spans service:runtime-core-api @duration:>3s 20:25-20:50Z: 95 spans, top resources POST runtime/{actionid} (27) + runtime/load/{screenid}/{activerecord} (24); diffuse across 26+ tenant hosts. No ki-21 co-fire (77419271 fires this cycle were per-account client-network FAs). Monday afternoon, not the Sunday cluster-1 stall pattern. last_notified_at 11-29T08:28:20Z >24h -> POSTED (gate_reason=null). See docs/investigations/2026-11-30-ee0733f192a1690f.md."
+      },
+      {
+        "ts": "2026-12-05T12:10:23Z",
+        "note": "2026-12-05 occ#314 (degraded, hash ec9e7d030bed2105, +2 sats). 115456700 RTC Screen Load p95 Triggered 11:13:20Z, Recovered 11:14:20, Triggered 11:15:20, Recovered 11:18:20, Triggered 11:19:20, Recovered 11:20:20Z (one group). evidence_query 11:00-11:30Z: 168 pts, 1 >3s (3.40s @11:26:00Z) -- per-series p95 doesn't show the 5m-distribution breach (same as 326f0857). APM spans service:runtime-core-api @duration:>3s 11:05-11:30Z: 5 slow load/{screenid} requests on 3 tenants -- perfectlypurepools3 x3 (5.65s 11:11:08 trace 6b13f14c00000000e71078fd00aef53d, 6.51s 11:23:47, 3.12s 11:26:40), fujimats 3.57s 11:12:33 (3.42s SQL child), indianaautomotiveequipment 3.51s 11:19:06. Load hits ~100-137/5m (Saturday-low volume, so 5 slow requests move p95). service:runtime-core-api status:error env:prod 11:00-11:30Z: 0. Latency-only, partial reproduction. last_notified_at 10:54:18Z (<24h), 314 not %10 -> suppressed (known-issue-window). See docs/investigations/{D}-ec9e7d030bed2105.md."
       }
     ],
     "owning_team": "Vertical App Experience"
@@ -2595,7 +2599,7 @@
     "id": "ki-2026-07-04-crm-amqp-consumer-monitor-family-quiet-period-flap",
     "title": "New team:crm AMQP-consumer heartbeat/throughput-stall monitors (5 sibling IDs, created 2026-07-02) intermittently trip on quiet-period low-traffic dips, then self-recover within minutes — no corroborating errors",
     "first_seen": "2026-07-04T13:07:31Z",
-    "last_seen": "2026-12-05T10:45:21Z",
+    "last_seen": "2026-12-05T11:45:21Z",
     "occurrences": 243,
     "match": {
       "channels": [
@@ -3060,6 +3064,10 @@
       {
         "ts": "2026-12-04T11:13:00Z",
         "note": "2026-12-04 occ 239 (302055141 method-mobile-notifications-subscriber, No data 08:44:21Z, Recovered 09:00:21Z; hash 3c5369502cbd2d3d; posted -- last_notified 12-03T03:06:31Z was ~29.6h before fire). amqp hits rate 07:30-09:30Z: only 10 non-zero points, gap 07:43Z -> 08:59Z (76 min with no messages), resumed at 0.03-0.2 msg/s with no catch-up burst (a stalled consumer would drain a backlog on resume). Same window 24h earlier: 31 non-zero points, peak 3.9 msg/s -- today was sparser, disclosed. service:method-mobile-notifications-subscriber status:error 07:30-09:30Z -> 0 logs. Quiet-period No Data, monitoring noise. See docs/investigations/2026-12-04-3c5369502cbd2d3d.md."
+      },
+      {
+        "ts": "2026-12-05T12:10:23Z",
+        "note": "2026-12-05 hash dd1e2cac7fce6f0a: 302055141 [Re-No data] 11:45:21Z = renotify (renotify_interval 60m) of the No Data episode that began 10:45:21Z (d4ec2a4b, occ 243); Recovered 12:05:21Z. Continuation, not a new occurrence: occ NOT bumped (stays 243), last_seen updated. amqp hits as_rate 09:30-12:10Z: only 2 non-zero points (09:44 0.1/s, 12:04 0.067/s) -> ~2h20m with no messages, resumed with no catch-up burst; same window 24h earlier: 31 non-zero points (Saturday sparser, disclosed). service:method-mobile-notifications-subscriber status:error 09:30-12:10Z: 0 logs. Quiet-period No Data. Suppressed (last_notified 04:57:21Z <24h). See docs/investigations/{D}-dd1e2cac7fce6f0a.md."
       }
     ]
   },
