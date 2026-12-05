@@ -2356,8 +2356,8 @@
     "id": "ki-2026-07-03-ms-scheduler-api-seriesid-negative-recordid",
     "title": "ms-scheduler-api GetSeriesAsync throws InvalidOperationException when called with recordId=-1 (chronic, code-level missing-guard bug, now confirmed across multiple accounts, ~10-21+/day for 7+ days)",
     "first_seen": "2026-06-26T00:00:00Z",
-    "last_seen": "2026-12-04T16:55:33Z",
-    "occurrences": 157,
+    "last_seen": "2026-12-05T19:05:33Z",
+    "occurrences": 158,
     "match": {
       "channels": [
         "alert-system",
@@ -2395,7 +2395,7 @@
     "fix_template": null,
     "confidence": 0.8,
     "owning_team": "CRM Experience",
-    "last_notified_at": "2026-12-04T16:55:33Z",
+    "last_notified_at": "2026-12-05T19:05:33Z",
     "notes": [
       {
         "ts": "2026-07-03T13:09:00Z",
@@ -2488,6 +2488,10 @@
       {
         "ts": "2026-11-23T23:37:33Z",
         "note": "2026-11-24 ~11:15Z triage (degraded cycle, DD-scan-diff). Monitor 303750093 Warn 23:37:33Z (error rate 3.271% vs warn 3%), Recovered 23:44:33Z; hash 7f7e6e3fd73fe6f8, occ 154->155. ES fields.dd_service.keyword:ms-scheduler-api AND level.keyword:Error 23:20-23:50Z = 9 hits, 9/9 exceptions.Message 'Failed to Get Series Id for record -1 in table Activity' (+ inner 'Invalid attempt to read when no data is present.'), messageTemplate 'Get Series Info failed for recordId -1'. Accounts: baymonservalllp 5, mountainelectricllc3 4. Signature confirmed, no other error family in window."
+      },
+      {
+        "ts": "2026-12-05T19:05:33Z",
+        "note": "2026-12-05 ~19:10Z triage (degraded cycle, Slack MCP absent; DD events API since cutoff 17:09:38Z). Monitor 303750093 Warn 19:05:33Z (still Warn at scan), hash 72758a2165a49439, occ 157->158. DD metric errors/hits 18:55:30-19:05:40Z = 7/195 = 3.57% (warn 3%, alert 5% not reached); Saturday low-traffic denominator. 10 errors 18:30-19:07Z, 100% get_/v1/series/getseries. APM: 6/6 error spans 18:45-19:15Z are getseries?tableName=Activity&encryptedId=-1 (HTTP 500) across prod-msl-04/06/07 -- mechanism confirmed by request URL. Same hour 24h earlier: 6 errors; trailing 24h 34/28,475 = 0.12%. ES still 401 (exception text/accounts not verifiable). last_notified_at 2026-12-04T16:55:33Z ~26h10m before fire -> window expired -> POST (gate_reason=null). See docs/investigations/2026-12-05-72758a2165a49439.md."
       }
     ]
   },
