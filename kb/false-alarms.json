@@ -549,8 +549,8 @@
     "reason": "DD RUM Error Tracking for service:method-nativemobile-ui over the trailing 4h (2026-07-14T19:00-23:30Z): 181 @type:error events vs 1464 @type:view events = 12.4% error rate (monitor threshold >5%). Message breakdown of all 181 sampled errors: 83 'A server with the specified hostname could not be found.' (DNS resolution failure, 45.9%), 74 'cancelled' (request cancelled mid-flight, typically app backgrounding/navigation-away, 40.9%), 12 'A TLS error caused the secure connection to fail.' (6.6%), plus small counts of 'Network Error'/'offline'/Expo-token-fetch failures. Every message is a client-side network-connectivity signature (DNS/TLS/cancellation on mobile devices with flaky connectivity) -- none are application-level 4xx/5xx or server-side exceptions. No correlated backend service alert fired in the same window. This is inherent RUM noise from real-world mobile network conditions, not a backend incident. 2026-09-24T10:17:08Z (this occurrence): RUM re-query trailing 4h (06:17:08-10:17:08Z) returned 6 hits: 3x 'cancelled' (catalogued class), 1x 'Memory Warning' (device-level, benign, unrelated to network), 2x 'Push registration failed (register-token/launch-token): ...IOException: INTERNAL_SERVER_ERROR' -- not verbatim catalogued here but same GMS/FCM-token-fetch-IOException family documented under sibling entry fa-2026-09-16-nativemobile-push-registration-transient-network-gms (which itself has absorbed new IOException variant strings each occurrence). No backend/server-side correlation (0 hits service:method-nativemobile-ui/nonprod-apps status:error). Still classic mobile-client noise, cross-referenced against the sibling entry rather than a clean verbatim match -- flagged for future attention if INTERNAL_SERVER_ERROR becomes a dominant class. 2026-11-30T11:54:08Z (Warn, occ 89): trailing-4h RUM views 1228 vs error-free 1189 (~3.2%, warn 3%, crit 5%), driven by the 11Z hour (35 of 663 views errored). Error Tracking 07:54-12:00Z returned 30 events: 18 'The Internet connection appears to be offline.', 10 'The network connection was lost.', 1 'Could not connect to the server.', 1 'Memory Warning'. All are catalogued client-connectivity/device classes; 0 DD Logs status:error for the service. Mechanism reproduced.",
     "silence_for": "24h",
     "first_seen": "2026-07-14T23:01:19Z",
-    "last_seen": "2026-12-06T10:35:08Z",
-    "occurrences": 95,
+    "last_seen": "2026-12-06T11:28:08Z",
+    "occurrences": 96,
     "recommendation": "monitor threshold (>5% over trailing 4h) is too sensitive for a mobile RUM error-rate check that includes DNS/TLS/cancellation noise; recommend excluding 'cancelled' and DNS-resolution-failure messages from the numerator, or raising the threshold, before this becomes a recurring low-value fire; flag to Admin (owns method-nativemobile-ui per ownership.md, despite the monitor's team:crm tag). 3 occurrences in ~2.5 weeks now (2026-07-14, 2026-07-30, 2026-07-31) -- worth acting on rather than continuing to re-verify.",
     "notes": [
       {
@@ -3125,5 +3125,27 @@
     "last_seen": "2026-12-05T00:15:11Z",
     "occurrences": 1,
     "last_notified_at": null
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-06-sdsautomation-msft-hosted-portal-aborted-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: sdsautomation"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 went Warn at 11:34:11Z on @account_name:sdsautomation and recovered at 11:35:11Z (DD events API, degraded cycle). The account's method-ui XHR errors (service:method-ui status:error *xhr* @account_name:sdsautomation, 11:20-11:45Z, limit 100) returned 33 events, all between 11:29:35Z and 11:33:20Z. All 33 were status 0 on the customer portal sdsautomation.methodportal.com (application_type Portal), from one anonymous portal identity (f2ab5de0), across 3 sessions on 3 rotating Microsoft Corporation hosting IPs (AS8075, Boydton VA). The calls were startup calls: LegacyPermissions, runtime/load, portaldata, GetReleaseFeatureFlag, screenruntime, GetSessionData, grid. This is the same automated link-scanner / email-security detonation shape as fa-2026-12-03-brandxmetalsinc2-msft-hosted-automated-portal-load-aborted-xhr-noise. The server side was clean: 0 non-method-ui error logs for the account in 11:20-11:45Z. Gateway APM error count (trace.aspnet_core.request.errors{service:gateway,env:prod}) was 0 for 11:20-11:45Z on 5,700 hits, and 0 for the same window 24h earlier. This was not a Method outage.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-06T11:34:11Z",
+    "last_seen": "2026-12-06T11:34:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error *xhr* @account_name:sdsautomation -- expect status_code 0 from short Portal sessions on Microsoft Corporation hosting ASN with rotating IPs, 0 server-side errors; real 4xx/5xx or non-hosting ISPs means this FA does NOT apply",
+    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout (match_kb.py hit only on the bare monitor id). This is the 7th per-account cloud-ASN Portal status-0 FA since 11-22. The monitor should exclude http.status_code:0 or network.client.geoip.as.type:hosting on application_type:Portal; per-account FA seeding does not scale."
   }
 ]
