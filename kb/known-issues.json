@@ -840,8 +840,8 @@
     "id": "ki-2026-05-24-runtime-core-rtc-p95-recurring",
     "title": "runtime-core-api RTC Screen Load / Action Execution p95 latency recurring spikes (latency-only, no errors)",
     "first_seen": "2026-05-23T17:54:29Z",
-    "last_seen": "2026-12-05T11:13:20Z",
-    "occurrences": 314,
+    "last_seen": "2026-12-06T06:29:20Z",
+    "occurrences": 316,
     "match": {
       "channels": [
         "alert-system",
@@ -882,7 +882,7 @@
     "fix_jira": null,
     "fix_template": null,
     "confidence": 0.85,
-    "last_notified_at": "2026-12-05T10:54:18Z",
+    "last_notified_at": "2026-12-06T04:27:20Z",
     "prior_last_notified_at": "2026-11-29T08:28:20Z",
     "notes": [
       {
@@ -2607,8 +2607,8 @@
     "id": "ki-2026-07-04-crm-amqp-consumer-monitor-family-quiet-period-flap",
     "title": "New team:crm AMQP-consumer heartbeat/throughput-stall monitors (5 sibling IDs, created 2026-07-02) intermittently trip on quiet-period low-traffic dips, then self-recover within minutes — no corroborating errors",
     "first_seen": "2026-07-04T13:07:31Z",
-    "last_seen": "2026-12-05T11:45:21Z",
-    "occurrences": 243,
+    "last_seen": "2026-12-06T10:56:21Z",
+    "occurrences": 248,
     "match": {
       "channels": [
         "alert-system",
@@ -2655,7 +2655,7 @@
     "fix_template": null,
     "confidence": 0.82,
     "owning_team": "CRM Experience (runtime-core-subscriber-api, per ownership.md:454) / Admin (mobile-notifications-stack, per ownership.md:416) — split by service; DD monitor tags say team:crm for both, ownership.md disagrees for the mobile-notifications component",
-    "last_notified_at": "2026-12-05T04:57:21Z",
+    "last_notified_at": "2026-12-06T05:49:21Z",
     "notes": [
       {
         "ts": "2026-07-04T16:10:00Z",
@@ -4295,8 +4295,8 @@
     "id": "ki-2026-07-07-notifications-p95-latency-monitor-noise",
     "title": "[CRM][P2] notifications P95 latency high monitor fires but re-query of the same evaluation window shows the metric never approaches the threshold -- monitor/data artifact, not real latency",
     "first_seen": "2026-07-06T10:01:07Z",
-    "last_seen": "2026-12-05T09:31:07Z",
-    "occurrences": 59,
+    "last_seen": "2026-12-05T23:16:07Z",
+    "occurrences": 60,
     "match": {
       "channels": [
         "alert-system",
@@ -4322,7 +4322,7 @@
     "fix_template": null,
     "confidence": 0.72,
     "owning_team": "CRM Experience",
-    "last_notified_at": "2026-12-05T09:31:07Z",
+    "last_notified_at": "2026-12-05T23:16:07Z",
     "notes": [
       {
         "ts": "2026-07-06T11:40:00Z",
