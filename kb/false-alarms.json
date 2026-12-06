@@ -1564,8 +1564,8 @@
     "reason": "Monitor avg(last_10m):p95:trace.aspnet.request{service:default_web_site/reportgenerationapi,env:prod} > 5. Re-query showed max p95 0.746s, fully recovered; 0 ES hits for reportgenerationapi/ReportGeneration in window. Distinct from the separate unfiled innuwindow2 DevExpress-layout/SQL-schema bug on monitor 316587947 (error-rate, not this p95-latency monitor) -- do not conflate.",
     "silence_for": "24h",
     "first_seen": "2026-09-03T20:29:38Z",
-    "last_seen": "2026-12-06T15:55:38Z",
-    "occurrences": 49,
+    "last_seen": "2026-12-06T16:37:38Z",
+    "occurrences": 50,
     "notes": [
       {
         "ts": "2026-11-20T10:40:38Z",
@@ -1662,6 +1662,10 @@
       {
         "ts": "2026-12-06T13:20:00Z",
         "note": "2026-12-06 degraded cycle: group 37b23d705373be0d, occ 46->47. 316588178 Triggered 12:25:38Z, Recovered 12:41:38Z. p95:trace.aspnet.request 11:50-12:50Z: two isolated points 40.75s (12:24) and 39.15s (12:30); every other point 0.3-1.3s. Hits 1-28 per 5 min (Sunday). Same chronic ~40-45s single-render shape as 10:25Z fire. The >10s spans were not indexed in spans search (only sub-second generate spans returned for 12:22-12:33Z), so tenant not attributed this time (prior attribution: thestoragegroup scr956)."
+      },
+      {
+        "ts": "2026-12-06T17:15:00Z",
+        "note": "2026-12-06 degraded cycle: monitor 316588178 Warn 16:35:38Z, Triggered 16:37:38Z, Recovered 16:41:38Z (hash 6c9bc588ac53bbc9 + satellite 508299192fd96ea8). p95 hit 34.56s in one 10s bucket at 16:31:30Z; every other bucket 16:15-16:45Z was <=0.97s; 39 hits in 30 min. 0 DD error logs, 0 error spans. The slow request was sampled out of indexed spans. One slow render at Sunday volume with no failure, so FA."
       }
     ]
   },
