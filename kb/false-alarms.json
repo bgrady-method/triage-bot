@@ -3159,5 +3159,27 @@
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error *xhr* @account_name:sdsautomation -- expect status_code 0 from short Portal sessions on Microsoft Corporation hosting ASN with rotating IPs, 0 server-side errors; real 4xx/5xx or non-hosting ISPs means this FA does NOT apply",
     "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout (match_kb.py hit only on the bare monitor id). This is the 7th per-account cloud-ASN Portal status-0 FA since 11-22. The monitor should exclude http.status_code:0 or network.client.geoip.as.type:hosting on application_type:Portal; per-account FA seeding does not scale."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-06-m11skynetpstesting-designer-analytics-beacon-burst-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: m11skynetpstesting"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 triggered at 17:31:11Z on @account_name:m11skynetpstesting and recovered at 17:35:11Z (DD events API, degraded cycle). In 17:00-17:50Z the account had 817 method-ui XHR errors: 815 were POST /api/analytics/user/Event?eventName=GoTo+Screen and 2 were Clarity /collect. All 817 were http.status_code 0 (error.origin network, 'Failed to load'). All came from ONE session (0405df9f) and ONE user identity (01f8f4e3), a real desktop Chrome user on a residential ISP (Rogers, Toronto) working in the App Designer (#/designer/...). Per minute: 28 / 73 / 75 / 836 errors at 17:26 / 17:27 / 17:28 / 17:29Z. A 100-event sample spanned only 80 ms at 17:29:19Z, so the client fired a burst of GoTo Screen analytics beacons and the browser dropped them before any response. No other account hit this endpoint more than twice in 7 days. The server side was clean: 0 non-method-ui error logs for the account in 17:00-17:50Z. Gateway APM errors (trace.aspnet_core.request.errors{service:gateway,env:prod}) were 0 on 12,834 hits for 17:20-17:50Z, and 0 on 16,693 hits for the same window 24h earlier. The same session also logged the chronic Designer console error 'currentScreenSvc: \"glblScreenWidget\" was undefined ... Action Editor cannot start' (~6.5k/7d across many accounts and versions, so this is background noise, not this alert). m11-prefixed accounts are Method-internal (PS testing). There was no customer impact.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-06T17:31:11Z",
+    "last_seen": "2026-12-06T17:31:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error *xhr* @account_name:m11skynetpstesting -- expect status_code 0 on /api/analytics/user/Event from a single Designer session with 0 server-side errors; real 4xx/5xx, multiple sessions, or other endpoints means this FA does NOT apply",
+    "recommendation": "Scoped to the internal test account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout (match_kb.py hit only on the bare monitor title/id). Low-priority frontend follow-up: GoTo Screen analytics beacons are not debounced, so one Designer session fired hundreds per second. Consider throttling the analytics Event call, or excluding /api/analytics/user/Event and status 0 from monitor 77419271."
   }
 ]
