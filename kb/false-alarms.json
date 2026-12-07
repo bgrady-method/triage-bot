@@ -546,11 +546,11 @@
         }
       ]
     },
-    "reason": "DD RUM Error Tracking for service:method-nativemobile-ui over the trailing 4h (2026-07-14T19:00-23:30Z): 181 @type:error events vs 1464 @type:view events = 12.4% error rate (monitor threshold >5%). Message breakdown of all 181 sampled errors: 83 'A server with the specified hostname could not be found.' (DNS resolution failure, 45.9%), 74 'cancelled' (request cancelled mid-flight, typically app backgrounding/navigation-away, 40.9%), 12 'A TLS error caused the secure connection to fail.' (6.6%), plus small counts of 'Network Error'/'offline'/Expo-token-fetch failures. Every message is a client-side network-connectivity signature (DNS/TLS/cancellation on mobile devices with flaky connectivity) -- none are application-level 4xx/5xx or server-side exceptions. No correlated backend service alert fired in the same window. This is inherent RUM noise from real-world mobile network conditions, not a backend incident. 2026-09-24T10:17:08Z (this occurrence): RUM re-query trailing 4h (06:17:08-10:17:08Z) returned 6 hits: 3x 'cancelled' (catalogued class), 1x 'Memory Warning' (device-level, benign, unrelated to network), 2x 'Push registration failed (register-token/launch-token): ...IOException: INTERNAL_SERVER_ERROR' -- not verbatim catalogued here but same GMS/FCM-token-fetch-IOException family documented under sibling entry fa-2026-09-16-nativemobile-push-registration-transient-network-gms (which itself has absorbed new IOException variant strings each occurrence). No backend/server-side correlation (0 hits service:method-nativemobile-ui/nonprod-apps status:error). Still classic mobile-client noise, cross-referenced against the sibling entry rather than a clean verbatim match -- flagged for future attention if INTERNAL_SERVER_ERROR becomes a dominant class. 2026-11-30T11:54:08Z (Warn, occ 89): trailing-4h RUM views 1228 vs error-free 1189 (~3.2%, warn 3%, crit 5%), driven by the 11Z hour (35 of 663 views errored). Error Tracking 07:54-12:00Z returned 30 events: 18 'The Internet connection appears to be offline.', 10 'The network connection was lost.', 1 'Could not connect to the server.', 1 'Memory Warning'. All are catalogued client-connectivity/device classes; 0 DD Logs status:error for the service. Mechanism reproduced.",
+    "reason": "DD RUM Error Tracking for service:method-nativemobile-ui over the trailing 4h (2026-07-14T19:00-23:30Z): 181 @type:error events vs 1464 @type:view events = 12.4% error rate (monitor threshold >5%). Message breakdown of all 181 sampled errors: 83 'A server with the specified hostname could not be found.' (DNS resolution failure, 45.9%), 74 'cancelled' (request cancelled mid-flight, typically app backgrounding/navigation-away, 40.9%), 12 'A TLS error caused the secure connection to fail.' (6.6%), plus small counts of 'Network Error'/'offline'/Expo-token-fetch failures. Every message is a client-side network-connectivity signature (DNS/TLS/cancellation on mobile devices with flaky connectivity) -- none are application-level 4xx/5xx or server-side exceptions. No correlated backend service alert fired in the same window. This is inherent RUM noise from real-world mobile network conditions, not a backend incident. 2026-09-24T10:17:08Z (this occurrence): RUM re-query trailing 4h (06:17:08-10:17:08Z) returned 6 hits: 3x 'cancelled' (catalogued class), 1x 'Memory Warning' (device-level, benign, unrelated to network), 2x 'Push registration failed (register-token/launch-token): ...IOException: INTERNAL_SERVER_ERROR' -- not verbatim catalogued here but same GMS/FCM-token-fetch-IOException family documented under sibling entry fa-2026-09-16-nativemobile-push-registration-transient-network-gms (which itself has absorbed new IOException variant strings each occurrence). No backend/server-side correlation (0 hits service:method-nativemobile-ui/nonprod-apps status:error). Still classic mobile-client noise, cross-referenced against the sibling entry rather than a clean verbatim match -- flagged for future attention if INTERNAL_SERVER_ERROR becomes a dominant class. 2026-11-30T11:54:08Z (Warn, occ 89): trailing-4h RUM views 1228 vs error-free 1189 (~3.2%, warn 3%, crit 5%), driven by the 11Z hour (35 of 663 views errored). Error Tracking 07:54-12:00Z returned 30 events: 18 'The Internet connection appears to be offline.', 10 'The network connection was lost.', 1 'Could not connect to the server.', 1 'Memory Warning'. All are catalogued client-connectivity/device classes; 0 DD Logs status:error for the service. Mechanism reproduced. 2026-12-07T10:56:08Z (occ 99, Warn): RUM @type:error service:method-nativemobile-ui env:prod 06:56-11:05Z = 17 errors, 16 'The Internet connection appears to be offline.' + 1 'Memory Warning', from 3 sessions (9 missionlaundryequipment3 iPhone14,3 WebView; 7 anonymous iPad15,7 AccountSelection; 1 other). The formula's settled trailing-4h ratio was 6.26% (687 views, 644 error_free), but every error landed in the 10:00-11:05Z hour. Two offline devices on the Monday-morning ramp, so this is client connectivity noise.",
     "silence_for": "24h",
     "first_seen": "2026-07-14T23:01:19Z",
-    "last_seen": "2026-12-06T14:04:08Z",
-    "occurrences": 98,
+    "last_seen": "2026-12-07T10:56:08Z",
+    "occurrences": 99,
     "recommendation": "monitor threshold (>5% over trailing 4h) is too sensitive for a mobile RUM error-rate check that includes DNS/TLS/cancellation noise; recommend excluding 'cancelled' and DNS-resolution-failure messages from the numerator, or raising the threshold, before this becomes a recurring low-value fire; flag to Admin (owns method-nativemobile-ui per ownership.md, despite the monitor's team:crm tag). 3 occurrences in ~2.5 weeks now (2026-07-14, 2026-07-30, 2026-07-31) -- worth acting on rather than continuing to re-verify.",
     "notes": [
       {
@@ -1564,8 +1564,8 @@
     "reason": "Monitor avg(last_10m):p95:trace.aspnet.request{service:default_web_site/reportgenerationapi,env:prod} > 5. Re-query showed max p95 0.746s, fully recovered; 0 ES hits for reportgenerationapi/ReportGeneration in window. Distinct from the separate unfiled innuwindow2 DevExpress-layout/SQL-schema bug on monitor 316587947 (error-rate, not this p95-latency monitor) -- do not conflate.",
     "silence_for": "24h",
     "first_seen": "2026-09-03T20:29:38Z",
-    "last_seen": "2026-12-06T19:45:38Z",
-    "occurrences": 52,
+    "last_seen": "2026-12-07T10:29:38Z",
+    "occurrences": 54,
     "notes": [
       {
         "ts": "2026-11-20T10:40:38Z",
@@ -2575,11 +2575,11 @@
         }
       ]
     },
-    "reason": "Monitor 236570583 ('New issue to review', events source:watchdog apm/infra by story_key) Triggered 2026-12-01T09:18:03Z on Watchdog story 9e4a7061-d9ca-5739-97f2-455ad7416309 'Latency increased on the GET /public.aspx resource in method.ws/apps' (story updates 09:17-09:58Z; monitor Recovered 10:29:03Z). APM spans service:method.ws/apps resource GET /public.aspx @duration:>3s 08:00-10:30Z: only 3 traces, all HTTP 200 -- 09:06:23Z globalpackage.method.ws 15.6s, 09:07:46Z totalfeeds.method.ws 18.9s, 09:46:36Z maverikoilsllc.method.ws 3.9s. p95 of trace.aspnet.request{service:method.ws/apps,resource_name:get_/public.aspx} median 0.2s over 127 1-min points; 376 hits in 2.5h; 0 request errors. Same window 11-30 had a 16.8s p95 max at 09:06Z (one 3.4s span) on similar traffic, so a ~09:06Z slow blip recurs daily. Two isolated slow-but-successful page loads, not a sustained regression.",
+    "reason": "Monitor 236570583 ('New issue to review', events source:watchdog apm/infra by story_key) Triggered 2026-12-01T09:18:03Z on Watchdog story 9e4a7061-d9ca-5739-97f2-455ad7416309 'Latency increased on the GET /public.aspx resource in method.ws/apps' (story updates 09:17-09:58Z; monitor Recovered 10:29:03Z). APM spans service:method.ws/apps resource GET /public.aspx @duration:>3s 08:00-10:30Z: only 3 traces, all HTTP 200 -- 09:06:23Z globalpackage.method.ws 15.6s, 09:07:46Z totalfeeds.method.ws 18.9s, 09:46:36Z maverikoilsllc.method.ws 3.9s. p95 of trace.aspnet.request{service:method.ws/apps,resource_name:get_/public.aspx} median 0.2s over 127 1-min points; 376 hits in 2.5h; 0 request errors. Same window 11-30 had a 16.8s p95 max at 09:06Z (one 3.4s span) on similar traffic, so a ~09:06Z slow blip recurs daily. Two isolated slow-but-successful page loads, not a sustained regression. 2026-12-07T09:17:03Z (occ 2): story 3c9e1d37-496a-56e6-b688-504da5384203, events 09:16-09:58Z. p95 trace.aspnet.request{service:method.ws/apps,resource_name:get_/public.aspx} 08:00-10:30Z: median 0.2s over 138 1-min points, peaks 7.3s @09:07Z and 9.8s @09:09Z, 484 hits, 0 errors. Same ~09:06Z daily slow blip; recovered 10:29:03Z.",
     "silence_for": "24h",
     "first_seen": "2026-12-01T09:18:03Z",
-    "last_seen": "2026-12-01T09:18:03Z",
-    "occurrences": 1,
+    "last_seen": "2026-12-07T09:17:03Z",
+    "occurrences": 2,
     "evidence_source": "datadog_apm",
     "evidence_query": "spans service:method.ws/apps env:prod resource_name:\"GET /public.aspx\" @duration:>3s -- expect a handful of isolated HTTP 200 traces; p95:trace.aspnet.request{service:method.ws/apps,env:prod,resource_name:get_/public.aspx} median ~0.2s; sum:trace.aspnet.request.errors{same} ~0",
     "recommendation": "Keyed on the story title text, not the bare monitor id, so it cannot shadow other 236570583 stories. If the median p95 moves, errors appear, or slow spans spread past a few tenants, treat it as real. The ~09:06Z slow blip on both 11-30 and 12-01 suggests a daily job on the method.ws host; worth a look if it grows."
@@ -3185,5 +3185,26 @@
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error *xhr* @account_name:m11skynetpstesting -- expect status_code 0 on /api/analytics/user/Event from a single Designer session with 0 server-side errors; real 4xx/5xx, multiple sessions, or other endpoints means this FA does NOT apply",
     "recommendation": "Scoped to the internal test account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout (match_kb.py hit only on the bare monitor title/id). Low-priority frontend follow-up: GoTo Screen analytics beacons are not debounced, so one Designer session fired hundreds per second. Consider throttling the analytics Event call, or excluding /api/analytics/user/Event and status 0 from monitor 77419271."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-07-watchdog-classic-abilitybiz-screen786-processjquerycallback-latency-story",
+    "match": {
+      "channels": [
+        "alert-system"
+      ],
+      "any_of": [
+        {
+          "contains": "Latency increased on the POST /accountpages/abilitybiz/screenid786.aspx/processjquerycallback resource in classic/method"
+        }
+      ]
+    },
+    "reason": "Monitor 236570583 ('New issue to review', events source:watchdog apm/infra by story_key) Triggered 2026-12-07T00:56:03Z on Watchdog story f9fcfc54-17d4-56ab-a111-5e3b21af81e8 'Latency increased on the POST /accountpages/abilitybiz/screenid786.aspx/processjquerycallback resource in classic/method' (team:admin; story updates 00:55-01:58Z; monitor Recovered 02:29:03Z). p95 trace.aspnet.request{service:classic/method,resource_name:post_/accountpages/abilitybiz/screenid786.aspx/processjquerycallback} 23:30-02:30Z: median 0.3s over 178 1-min points. Three slow minutes: 8.2s @00:44Z, 23.3s @00:46Z, 20.2s @00:47Z. 180 hits (steady ~1/min, which looks like a single tenant page polling), 0 errors. Same window 24h earlier: 180 hits, max 0.5s. Spans >3s were not indexed (spans search returned 0). Single-tenant classic page, a burst of a few slow but successful callbacks overnight on Sunday, then recovered. Re-check if it recurs during business hours or with errors.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-07T00:56:03Z",
+    "last_seen": "2026-12-07T00:56:03Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_apm",
+    "evidence_query": "p95:trace.aspnet.request{service:classic/method,env:prod,resource_name:post_/accountpages/abilitybiz/screenid786.aspx/processjquerycallback} -- expect median <0.5s with isolated multi-second minutes and 0 trace.aspnet.request.errors"
   }
 ]
