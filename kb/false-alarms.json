@@ -1921,11 +1921,14 @@
     "reason": "Monitor 77419271 (>40 critical / >25 warn XHR errors per 5min by @account_name) fired on @account_name:crslaboratories: Warn 17:15:11Z -> Recovered 17:18:11Z (DD events API, degraded cycle). DD logs service:method-ui status:error *xhr* @account_name:crslaboratories 2026-11-23T17:05:00Z-17:25:00Z returned 38 events (full set; limit 100), burst 17:11-17:15Z (31). All 38 had http.status_code 0 / error.origin network. Unlike the single-session family, this was 5 sessions / 5 user_identities, but 31/38 came from 4 users on the SAME ISP ASN (AS18881, ISP type) at the same minutes 17:09-17:16Z; the other 7 came from one user who also appears on a hosting ASN (AS46475, likely VPN egress). That looks like one office's uplink dropping. Endpoints were spread across runtime analytics beacon, runtime action POST, syncutil GetSyncWidgetInfoAsync, grid, dropdown, apps screen and LegacyPermissions. Server side was clean: 0 non-method-ui error logs for crslaboratories 17:00-17:30Z and 0 ms-gateway-api error logs 17:05-17:25Z, so ki-2026-05-21-gateway-microservices-timeout (Ocelot timeouts) does not apply despite the GetSyncWidgetInfoAsync URLs.",
     "silence_for": "24h",
     "first_seen": "2026-11-23T17:15:11Z",
-    "last_seen": "2026-11-23T17:15:11Z",
-    "occurrences": 1,
+    "last_seen": "2026-12-07T18:26:11Z",
+    "occurrences": 2,
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error *xhr* @account_name:crslaboratories -- expect 100% http.status_code 0 clustered on one ISP ASN in the same minutes, 0 ms-gateway-api / server-side errors; real 4xx/5xx or gateway timeouts means this FA does NOT apply (use ki-2026-05-21-gateway-microservices-timeout instead)",
-    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout, which crslaboratories has historically matched (Jun-Aug 2026). Re-verify every fire against the evidence_query. This is a MULTI-session status-0 burst, so a '>=2 distinct sessions' condition on 77419271 would NOT have suppressed it. Excluding @http.status_code:0 from the monitor query is the fix that covers both families."
+    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout, which crslaboratories has historically matched (Jun-Aug 2026). Re-verify every fire against the evidence_query. This is a MULTI-session status-0 burst, so a '>=2 distinct sessions' condition on 77419271 would NOT have suppressed it. Excluding @http.status_code:0 from the monitor query is the fix that covers both families.",
+    "notes": [
+      "2026-12-07 19:11Z triage (degraded cycle): occ 1->2 via 77419271 Warn 18:26:11Z -> Recovered 18:30:11Z, hash 8d297d783126c765. Re-verified against evidence_query: service:method-ui status:error *xhr* @account_name:crslaboratories 18:10-18:35Z = 33 events (full set), 100% status 0, 100% TELEFONICA BRASIL ISP ASN (same ASN as 11-23), 5 sessions on 2 IP prefixes (IPv6+IPv4 of the same ISP), Chrome/Windows. Endpoints: cdn.method.me/method-ui/info/version.json x24 + syncutil GetSyncWidgetInfoAsync x9. 0 non-method-ui errors for the account 18:05-19:05Z; gateway APM errors 15 on 284.6k hits 18:05-19:05Z (vs 7 on 270.0k same window 7d earlier) -- no Ocelot-timeout signature, ki-2026-05-21 rejected."
+    ]
   },
   {
     "target": "false-alarms",
@@ -3210,5 +3213,27 @@
     "occurrences": 1,
     "evidence_source": "datadog_apm",
     "evidence_query": "p95:trace.aspnet.request{service:classic/method,env:prod,resource_name:post_/accountpages/abilitybiz/screenid786.aspx/processjquerycallback} -- expect median <0.5s with isolated multi-second minutes and 0 trace.aspnet.request.errors"
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-07-comfortzonewindowtinting-single-session-att-portal-network-drop-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: comfortzonewindowtinting"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 went Warn at 18:56:11Z and Triggered at 18:57:11Z on @account_name:comfortzonewindowtinting, then recovered at 19:02:11Z (DD events API, degraded cycle). DD logs service:method-ui status:error *xhr* @account_name:comfortzonewindowtinting 18:40-19:05Z returned 80 events (full set), all inside 23 seconds (18:55:59-18:56:22Z). All 80 were http.status_code 0 from ONE session (645dc3ff) of an anonymous customer-portal visitor (application_type Portal), Chrome/Windows, on one AT&T Enterprises ISP IP. The calls were the portal startup sequence on api.method.me: GetReleaseFeatureFlag x24, LegacyPermissions x12, portaldata x11, learning/progress x11, preferences external/Account x11, GetPortalOptions x11 -- repeated retries of the same load. Server side was clean: 0 non-method-ui error logs for the account 18:05-19:05Z; gateway APM errors 15 on 284.6k hits 18:05-19:05Z (7 on 270.0k same window 7d earlier). One client's connection dropped during portal load; not a Method outage.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-07T18:56:11Z",
+    "last_seen": "2026-12-07T18:57:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error *xhr* @account_name:comfortzonewindowtinting -- expect 100% status_code 0 from a single Portal session on one ISP IP within seconds, 0 server-side errors; multiple sessions/ASNs or real 4xx/5xx means this FA does NOT apply",
+    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout (match_kb.py --all hit only on the bare monitor id). Same single-session status-0 family as the ~25 per-account XHR FAs since 11-22; the scalable fix is excluding @http.status_code:0 (or requiring >=2 sessions) on monitor 77419271."
   }
 ]
