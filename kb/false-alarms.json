@@ -1564,8 +1564,8 @@
     "reason": "Monitor avg(last_10m):p95:trace.aspnet.request{service:default_web_site/reportgenerationapi,env:prod} > 5. Re-query showed max p95 0.746s, fully recovered; 0 ES hits for reportgenerationapi/ReportGeneration in window. Distinct from the separate unfiled innuwindow2 DevExpress-layout/SQL-schema bug on monitor 316587947 (error-rate, not this p95-latency monitor) -- do not conflate.",
     "silence_for": "24h",
     "first_seen": "2026-09-03T20:29:38Z",
-    "last_seen": "2026-12-07T10:29:38Z",
-    "occurrences": 54,
+    "last_seen": "2026-12-07T11:29:38Z",
+    "occurrences": 55,
     "notes": [
       {
         "ts": "2026-11-20T10:40:38Z",
@@ -1670,6 +1670,10 @@
       {
         "ts": "2026-12-06T19:15:00Z",
         "note": "2026-12-06 degraded cycle: monitor 316588178 Triggered 18:26:38Z, Warn 18:33:38Z, Triggered 18:35:38Z, Recovered 18:36:38Z (hash 6359b3dba372f907 + sats 3251242fd6ce5361, ee28f07dff5ce6d0). p95:trace.aspnet.request 18:05-18:45Z: 39 pts, only 2 >5s: 36.87s @18:23:30Z and 43.27s @18:25:40Z (single renders); every other bucket <=1.79s; 58 hits. 0 DD error logs; error-rate 316587947 did not co-fire. The 18:35:38Z re-trigger is the same episode (10m avg window still holds the 18:25:40Z point). Slow spans not indexed, tenant unattributed. Same 18:23/18:25 slot as 11-21, 11-22 and 11-28: recurring scheduled heavy report. FA occ 50->51."
+      },
+      {
+        "ts": "2026-12-07T12:20:00Z",
+        "note": "2026-12-07 degraded cycle: monitor 316588178 Triggered 11:29:38Z, Recovered 11:39:38Z (hash 48055bc024b0f73b). p95:trace.aspnet.request 11:10-11:45Z: 81 pts, only 3 >4s: 261.79s @11:29:00Z, 22.04s @11:36:20Z, 7.59s @11:36:30Z; 171 hits; errors metric no series (0). Error-rate 316587947 did not co-fire. 261.8s outlier attributed via trace 6b16977500000000090d378b3cc1a662 (prod-report-03): tenant synacktek (runtime-core action POST /api/v1/runtime/{actionid}/{screenid}, estimate/quote report off viewaccE*). All child SQL done by 11:24:38Z (<0.1s each), S3.PutObject at 11:29:01Z, returned 200, so ~263s was in-process render. 2nd span 19.6s = smcharlotte classic screen 1106. Only 2 renders >120s in 7d indexed spans (12-02 vietnamesedistrictofthecandma 756.8s, this one), different tenants, not recurring. FA, but flag as single-tenant report-perf if synacktek repeats."
       }
     ]
   },
