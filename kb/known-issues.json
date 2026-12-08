@@ -4822,8 +4822,8 @@
     "id": "ki-2026-07-15-app-update-push-salesorders-v182-name-collision",
     "title": "App Update push of template app 'Sales Orders' v182 fails on ~196 accounts with 400 ErrorCode 50 \"The field 'Name' already exists\" on view InvSalesOrderRevertReason -- leaves partial schema (preference field created, target table missing); the ~5,500-account fan-out is also a 4.5x load storm on ms-tables-fields-api",
     "first_seen": "2026-07-15T13:13:13Z",
-    "last_seen": "2026-12-01T14:20:39Z",
-    "occurrences": 4,
+    "last_seen": "2026-12-08T14:57:39Z",
+    "occurrences": 5,
     "match": {
       "channels": [
         "alert-system",
@@ -4861,7 +4861,7 @@
     "fix_jira": null,
     "fix_template": null,
     "confidence": 0.88,
-    "last_notified_at": "2026-12-01T14:20:39Z",
+    "last_notified_at": "2026-12-08T14:57:39Z",
     "owning_team": "CRM Experience",
     "notes": "Follow-ups: (a) make bundle application atomic or roll back SuccessfulBundle entries on partial failure -- highest-value fix; (b) throttle/stagger the push consumer (~5,500 accounts in 27 min = 4.5x load on a critical-path service, and it grows with the subscriber base); (c) reconcile the 196 accounts left on v181 content + a v182 preference field; (d) NO monitor exists on app-update job failure rate -- 196 accounts failed and every monitor that fired named the wrong service.",
     "history": [
@@ -4876,6 +4876,10 @@
       {
         "ts": "2026-12-01T15:10:00Z",
         "note": "2026-12-01 triage (degraded cycle: no Slack MCP, ES 401): occ 3->4. Monitor 299251779 tables-fields p95 Warn 14:20:39Z -> Alert 14:23:39Z -> Recovered 14:41:39Z -> Warn 14:46:39Z -> Recovered 14:56:39Z (302103451 no-route sibling co-fired 14:18:31Z/14:45:31Z). Discriminator confirmed via APM instead of ES (App Publish event unreadable, ES 401): method-notifications-api AppPublish.AppPublishSuccessful spans for publisher templatedevv2 at 14:39:56Z and 14:44:31Z; AppPublish.AppUpdateSuccessful 3,736 spans 14:15-14:36Z + 1,683 spans 14:36-14:55Z (~5.4k accounts, three waves 14:18-14:33 / 14:40-14:43 / 14:44-14:49Z); first fan-out failure span 14:18:05Z precedes the 14:18:31Z first monitor trigger (causality OK). app-update-agent was the top tables-fields caller (888 sampled spans vs gateway 228). Load: tables-fields hits 41,720 14:18-14:50Z vs 16,019 same window 11-30 and 1,006 on 11-24 (~41x a quiet weekday); endpoints clearfieldscache 13.5k / getfieldlistinternal 12.0k / getappdeltafieldlist 8.6k / saveviewbundleinternal 6.6k; p95 peak 3.25s at 14:30Z vs 1s crit. Functional damage small: 10 AppUpdateFailed accounts during the storm (m1110 x2, m11marinaqbdtacc2, m11salehyasinrestore20260717, brinksmfgco, fpp1, globalgatecontrols, hoabooksllc, americanaccountingservices, stellarair), SaveViewBundleInternal 400s + GetFieldListInternal 404 on view ShippingAddress for test/demo DBs. App caption/version and failure ErrorMessage NOT determined (ES-only). Side finding: every method-notifications-api AppPublish.* span carries System.NullReferenceException (14,947 in 7d) -- separate chronic notifications bug. Posted #triage-results (last_notified 09-02 > 24h). See docs/investigations/2026-12-01-4096384d48e1109a.md."
+      },
+      {
+        "ts": "2026-12-08T15:10:00Z",
+        "note": "2026-12-08 triage (degraded: no Slack MCP, ES 401): occ 4->5. Monitor 299251779 tables-fields p95 Warn 14:57:39Z (302103451 no-route sibling flapped 14:41-15:04Z). APM discriminator: method-notifications-api AppPublish.AppUpdateSuccessful 607/1,814/2,109 spans in 14:30/14:40/14:50Z 10-min buckets (4,539 total 14:20-15:10Z, 9 after 15:00Z), AppUpdateFailed 1 (m11nicolasperalta); no AppPublishSuccessful span so publisher unknown. app-update-agent top tables-fields caller (312 vs gateway 204). tables-fields hits 38.8k 14:30-15:00Z vs 12.2k same window 12-07 (~3.2x); p95 1.06-1.41s 14:53-15:00Z, 0.71s by 15:03Z. Causality OK (fan-out 14:30Z precedes spike 14:53Z). 2nd occurrence in 7 days, both Tuesdays ~14:15-15:00Z. last_notified_at 12-01 >24h -> POSTED #triage-results. See docs/investigations/2026-12-08-264cd90509d044cb.md."
       }
     ]
   },
