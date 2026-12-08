@@ -3235,5 +3235,27 @@
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error *xhr* @account_name:comfortzonewindowtinting -- expect 100% status_code 0 from a single Portal session on one ISP IP within seconds, 0 server-side errors; multiple sessions/ASNs or real 4xx/5xx means this FA does NOT apply",
     "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout (match_kb.py --all hit only on the bare monitor id). Same single-session status-0 family as the ~25 per-account XHR FAs since 11-22; the scalable fix is excluding @http.status_code:0 (or requiring >=2 sessions) on monitor 77419271."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-08-biocleanwa-single-session-verizon-mobilenative-network-drop-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: biocleanwa"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 went Warn at 16:51:11Z on @account_name:biocleanwa and recovered at 16:55:11Z (DD events API, degraded cycle). DD logs service:method-ui status:error *xhr* @account_name:biocleanwa 16:30-17:05Z returned 26 events (full set), all inside 22 seconds (16:50:09-16:50:31Z). All 26 were http.status_code 0 ('Failed to load', origin network) POSTs from ONE session (21c04dee) of ONE user in the MobileNative app (iOS 18.7 WKWebView) on one Verizon Business cellular IP: runtime/api/v1/analytics 'Runtime Button Clicked' x13 and runtime/api/v1/runtime/<app>/... x13. Server side was clean: 0 non-method-ui error logs for the account 16:00-17:05Z; gateway APM errors 9 on 213.5k hits 16:20-17:05Z (11 on 206.8k same window 7d earlier); runtime-core-api hits 234.3k vs 234.4k. A mobile user lost cellular connectivity while tapping buttons; not a Method outage.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-08T16:51:11Z",
+    "last_seen": "2026-12-08T16:51:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error *xhr* @account_name:biocleanwa -- expect 100% status_code 0 from a single MobileNative session on one cellular IP within seconds, 0 server-side errors; multiple sessions/ASNs or real 4xx/5xx means this FA does NOT apply",
+    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout (match_kb.py --all hit only on the generic monitor phrase). Same single-session status-0 family as the ~25 per-account XHR FAs since 11-22; the scalable fix is excluding @http.status_code:0 (or requiring >=2 sessions) on monitor 77419271."
   }
 ]
