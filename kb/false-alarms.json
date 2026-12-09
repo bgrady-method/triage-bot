@@ -3403,5 +3403,27 @@
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error @account_name:gimbelsmechanicalsolutions -- expect status_code 0 / Network Error only, one dominant session, ISP ASN, 0 server-side errors; multiple sessions or real 4xx/5xx means this FA does NOT apply",
     "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout. Same structural fix as sibling 77419271 FAs (>=2 distinct sessions or exclude http.status_code:0)."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-09-cstsystems2-single-session-mobile-network-drop-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: cstsystems2"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 fired Warn on @account_name:cstsystems2 at 19:19:11Z and recovered at 19:20:11Z (DD events API, degraded cycle). DD logs service:method-ui @account_name:cstsystems2 status:error *xhr* 2026-12-09T19:10-19:25Z returned 35 events, all from ONE session (4695088f-...): an iPhone in the Google Search App in-app browser on residential Comcast (AS7922). Every event was http.status_code 0 / 'Failed to load', in two bursts (12 at 19:14Z, 23 at 19:18Z) on one screen's dropdown/chart/grid/datatable loads. Server side clean: 0 APM spans on cstsystems2.method.me in the window, fleet sum:trace.aspnet_core.request.errors{env:prod} 19:10-19:22Z = 3 vs 2 at the same time 24h earlier, fleet status-0 XHR errors on other accounts 19:13-19:20Z = 69 events / 43 accounts vs 79 / 44 24h earlier. One mobile user's link drop or in-app web-view suspension; not a Method outage.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-09T19:19:11Z",
+    "last_seen": "2026-12-09T19:19:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error @account_name:cstsystems2 -- expect status_code 0 / Failed to load only, one dominant session, ISP ASN, 0 server-side spans on the tenant host; multiple sessions or real 4xx/5xx means this FA does NOT apply",
+    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout. Second single-session status-0 FA on 77419271 today (after gimbelsmechanicalsolutions); structural fix is the same: require >=2 distinct sessions or exclude http.status_code:0."
   }
 ]
