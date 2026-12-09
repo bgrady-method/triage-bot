@@ -3381,5 +3381,27 @@
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error @account_name:innuwindow2 -- expect status_code 0 / Network Error only, one dominant session, ISP/cellular ASN, 0 server-side errors; multiple concurrent sessions or real 4xx/5xx means this FA does NOT apply",
     "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout. Re-verify every fire. Same single-session status-0 shape as the ~50 per-account 77419271 FAs; the structural fix is to require >=2 distinct sessions or exclude http.status_code:0."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-09-gimbelsmechanicalsolutions-single-session-verizon-network-drop-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: gimbelsmechanicalsolutions"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 fired Triggered on @account_name:gimbelsmechanicalsolutions at 17:21:11Z and recovered at 17:26:11Z (DD events API, degraded cycle). DD logs service:method-ui status:error @account_name:gimbelsmechanicalsolutions 2026-12-09T17:00-17:35Z returned 131 events. 130 came from ONE session (a79608df-...), one user, on Verizon Business (ISP), 112 of them in minute 17:20Z. 72 had http.status_code 0 and the rest were console 'Network Error'. Calls were portal bootstrap GETs on api.method.me: apps/manage LegacyPermissions x17, account/learning/progress x14, preferences/v3/external/Account x14, account/accounts/portaldata x14, apps/screen/GetPortalOptions x13. Server side clean: fleet sum:trace.aspnet_core.request.errors{env:prod} 17:15-17:25Z = 1 vs 6 at the same time 24h earlier. Fleet status-0 errors on other accounts 17:18-17:24Z = 117 events / 47 accounts vs 83 / 49 at the same time 24h earlier, so there was no broad drop. One user's link dropped; this was not a Method outage.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-09T17:21:11Z",
+    "last_seen": "2026-12-09T17:21:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error @account_name:gimbelsmechanicalsolutions -- expect status_code 0 / Network Error only, one dominant session, ISP ASN, 0 server-side errors; multiple sessions or real 4xx/5xx means this FA does NOT apply",
+    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout. Same structural fix as sibling 77419271 FAs (>=2 distinct sessions or exclude http.status_code:0)."
   }
 ]
