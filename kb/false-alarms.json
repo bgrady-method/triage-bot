@@ -3334,5 +3334,52 @@
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error @account_name:dentmagicswltd -- expect status_code 0 / network console errors only, one dominant session, ISP/cellular ASN, 0 server-side errors; multiple concurrent sessions or real 4xx/5xx means this FA does NOT apply",
     "recommendation": "Scoped to the account on purpose so it cannot shadow ki-2026-05-21-gateway-microservices-timeout. Re-verify every fire against the evidence_query. Same single-session status-0 shape as the ~50 per-account 77419271 FAs since 11-20; the structural fix is still to require >=2 distinct sessions or exclude http.status_code:0 in the monitor query."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-09-caribbeandiagnosticsltdco1-single-session-charter-network-drop-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: caribbeandiagnosticsltdCo1"
+        },
+        {
+          "contains": "for account: caribbeandiagnosticsltdco1"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 fired Warn on @account_name:caribbeandiagnosticsltdCo1 at 14:33:11Z and recovered at 14:36:11Z (DD events API, degraded cycle). DD logs service:method-ui status:error @account_name:caribbeandiagnosticsltdCo1 2026-12-09T14:15-14:45Z returned 78 events. All 78 came from ONE session (717205eb-...) on Charter Communications, in two bursts: 14:13-14:16Z and 14:29-14:32Z. They were status 0 / 'Network Error' on the tenant host (EnqueueEvent, help/page, GetPreferences) AND on third-party api.segment.io. Third-party calls failing at the same moment points to the client's own network. Server side clean: fleet APM errors 14:05-14:40Z = 9 vs 11 24h earlier. One user's link dropped; this was not a Method outage.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-09T14:33:11Z",
+    "last_seen": "2026-12-09T14:33:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error @account_name:caribbeandiagnosticsltdCo1 -- expect status_code 0 / Network Error only (incl. third-party segment.io), one session, ISP ASN, 0 server-side errors; multiple sessions or real 4xx/5xx means this FA does NOT apply",
+    "recommendation": "Scoped to the account. Same structural fix as sibling 77419271 FAs (>=2 distinct sessions or exclude status 0)."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-09-innuwindow2-single-session-tmobile-network-drop-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: innuwindow2"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 fired Warn on @account_name:innuwindow2 at 14:11:11Z and recovered at 14:16:11Z (DD events API, degraded cycle). DD logs service:method-ui status:error @account_name:innuwindow2 2026-12-09T13:55-14:25Z returned 127 events. 123 came from ONE session (61bdbc72-...) on T-Mobile USA (cellular) during 14:10-14:11Z. 104 had http.status_code 0 and the rest were console 'Network Error'. Calls: preferences/v3/User/FeatureFlags x63, GetReleaseFeatureFlag x14, apps/manage LegacyPermissions x8, a reload/retry loop while the client was offline. The other 4 events came from 2 other sessions. Server side clean: fleet sum:trace.aspnet_core.request.errors{env:prod} 14:05-14:40Z = 9 vs 11 at the same time 24h earlier. One cellular user's link dropped; this was not a Method outage. Note: innuwindow2 has separate real reportgenerationapi history (08-30); that is unrelated to this client-network shape.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-09T14:11:11Z",
+    "last_seen": "2026-12-09T14:11:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error @account_name:innuwindow2 -- expect status_code 0 / Network Error only, one dominant session, ISP/cellular ASN, 0 server-side errors; multiple concurrent sessions or real 4xx/5xx means this FA does NOT apply",
+    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout. Re-verify every fire. Same single-session status-0 shape as the ~50 per-account 77419271 FAs; the structural fix is to require >=2 distinct sessions or exclude http.status_code:0."
   }
 ]
