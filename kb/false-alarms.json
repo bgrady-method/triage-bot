@@ -2635,13 +2635,14 @@
     "reason": "Monitor 326288001 (RUM count of webview.process_terminated / webview.render_process_gone actions in method-nativemobile-ui prod, last 4h; warn >=5, critical >=8) goes to Warn on the normal background rate. The monitor's own text says normal is 0-4 per 4h, so warn=5 sits at the edge of normal variance. 2026-12-01: Warn 18:08:21Z, Recovered 18:12:21Z (DD events API, degraded cycle). The monitor's RUM query over 14:00-18:15Z returned exactly 5 events: 5 distinct sessions on 5 different Apple devices (iPhone12,8 / iPhone15,2 / iPad12,2 x2 / iPhone17,4), iOS 26.6-27.2.1, all webview.process_terminated, all on OTA 4.56 (exposdk 54), spaced 14:11 / 15:22 / 16:30 / 16:55 / 18:07Z. No session, device, OS version or new OTA concentration. 30d baseline (same query): 135 events, daily 1-12 (today 6), iPadOS 66 / iOS 45 / Android 24; nothing above normal. Same shape as the 2026-11-25 16:35Z Warn (5 distinct terminations plus one duplicate emission, 4 users/accounts, normal-day volume; docs/investigations/2026-11-25-c2c4a8642b0a3c9c.md). These are real client-side WebView renderer kills (OS memory reclaim / renderer crash), but at the background rate, not an incident.",
     "silence_for": "24h",
     "first_seen": "2026-11-25T16:35:21Z",
-    "last_seen": "2026-12-01T18:08:21Z",
-    "occurrences": 2,
+    "last_seen": "2026-12-10T20:15:21Z",
+    "occurrences": 3,
     "evidence_source": "datadog_rum",
     "evidence_query": "@type:action env:prod @session.type:user @application.id:55878c3c-cdbf-4473-87c7-188e4feca029 @action.target.name:(webview.process_terminated OR webview.render_process_gone) over the monitor's 4h window -- expect <=6 events from >=4 distinct sessions with no single OS version / device / OTA dominating, and the day's total inside the 30d daily range. Does NOT apply if: the monitor reaches Triggered (>=8), one session/device/OS version/OTA holds most events, a new OTA version appears in the window, or the 30d daily range is exceeded.",
     "recommendation": "Scoped to Warn only (the [Warn] prefix). A Triggered (critical >=8) fire is NOT covered and must be investigated. Raise the warn threshold to 6-7, or drop the warn and keep critical=8, so the monitor stops firing on its own stated normal range. Dedupe the byte-identical duplicate emissions (logger retry) seen on 11-10 and 11-25.",
     "notes": [
-      "2026-12-01 19:10Z triage (degraded cycle, hash 84c9db22eb4949d6): seeded from this fire plus the verified 2026-11-25 fire. Earlier 2026-11-19 21:15Z fire was not re-queried (needs-human 0.4, magnitude unverified) so it is not counted here."
+      "2026-12-01 19:10Z triage (degraded cycle, hash 84c9db22eb4949d6): seeded from this fire plus the verified 2026-11-25 fire. Earlier 2026-11-19 21:15Z fire was not re-queried (needs-human 0.4, magnitude unverified) so it is not counted here.",
+      "2026-12-10 21:10Z triage (degraded cycle, hash 3928e5f764951362): Warn 20:15:21Z. Monitor RUM query 16:15-20:16Z = 5 events (warn threshold), 5 distinct sessions/users: iPad12,2 iPadOS 26.5 x2 (different users), iPad12,2 iPadOS 27.2.1, iPad11,2 iPadOS 18.7.2, SM-S921W Android 17 (render_process_gone); spaced 17:43/18:16/18:21/18:51/20:15Z. Day total 6 (00:00-21:10Z), inside the 30d daily 1-12 range. All FA conditions hold."
     ]
   },
   {
