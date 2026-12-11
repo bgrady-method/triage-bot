@@ -2356,8 +2356,8 @@
     "id": "ki-2026-07-03-ms-scheduler-api-seriesid-negative-recordid",
     "title": "ms-scheduler-api GetSeriesAsync throws InvalidOperationException when called with recordId=-1 (chronic, code-level missing-guard bug, now confirmed across multiple accounts, ~10-21+/day for 7+ days)",
     "first_seen": "2026-06-26T00:00:00Z",
-    "last_seen": "2026-12-10T20:58:33Z",
-    "occurrences": 164,
+    "last_seen": "2026-12-11T21:59:33Z",
+    "occurrences": 165,
     "match": {
       "channels": [
         "alert-system",
@@ -2395,7 +2395,7 @@
     "fix_template": null,
     "confidence": 0.8,
     "owning_team": "CRM Experience",
-    "last_notified_at": "2026-12-10T18:56:33Z",
+    "last_notified_at": "2026-12-11T21:59:33Z",
     "notes": [
       {
         "ts": "2026-07-03T13:09:00Z",

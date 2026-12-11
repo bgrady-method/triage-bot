@@ -1752,8 +1752,8 @@
     "reason": "Monitor 316588059 sum(last_10m):sum:trace.aspnet.request.hits{service:default_web_site/reportgenerationapi,resource_name:get_/health/check,env:prod}.as_count() < 1 watches an endpoint nothing polls: over 2026-11-13..20 the /health/check resource had only 2 populated hourly points (3 hits each, 11-20 03:00Z and 05:00Z, arriving alongside one-off default.aspx/error.aspx/getsessiondata hits -- scanner-like). The live probe is get_/api/v1/health/pdf (polled steadily) and post_/api/v1/report/generate served traffic on prod-report-03 and -04 throughout. The monitor therefore sits in No Data permanently and only \"fires\" when it returns to No Data after stray traffic; it cannot detect a real outage.",
     "silence_for": "24h",
     "first_seen": "2026-11-20T05:21:40Z",
-    "last_seen": "2026-12-11T20:10:39Z",
-    "occurrences": 3,
+    "last_seen": "2026-12-11T21:16:39Z",
+    "occurrences": 4,
     "evidence_source": "datadog_apm",
     "evidence_query": "sum:trace.aspnet.request.hits{service:default_web_site/reportgenerationapi,env:prod} by {resource_name}.as_count() -- expect get_/health/check ~absent and report/generate + get_/api/v1/health/pdf present",
     "recommendation": "CRM Experience: repoint the heartbeat to resource_name:get_/api/v1/health/pdf or add a real probe for /health/check. If report/generate traffic is ALSO absent, this FA does not apply -- investigate as an outage.",
@@ -3564,5 +3564,49 @@
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error *xhr* @account_name:m11stockappsqbo2 -- expect status_code 0 on /api/analytics/user/Event (GoTo Screen) from a single session within ~1s, with 0 server-side errors; real 4xx/5xx, multiple sessions, or other endpoints means this FA does NOT apply",
     "recommendation": "Account-scoped so it cannot shadow ki-2026-05-21-gateway-microservices-timeout. 3rd account in the class; per-account FAs keep accumulating. Fix at source: throttle/batch the GoTo Screen analytics Event call in method-ui, or exclude /api/analytics/user/Event status 0 (or HeadlessChrome UA) from monitor 77419271."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-11-m11stockappsqbdt2-runtime-analytics-beacon-burst-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: m11stockappsqbdt2"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 triggered on @account_name:m11stockappsqbdt2 at 21:16:11Z and again at 21:39:11Z (DD events API, degraded cycle). 21:00-22:05Z: 341 method-ui XHR error logs, 336 of them POST /api/analytics/user/Event?eventName=GoTo+Screen with http.status_code 0. Two single-session bursts on /apps/Default.aspx#/: session d3e60efb 205 beacons in 10.4s (21:16:08.8-21:16:19.2Z) and session f9e914a6 131 beacons in 3.0s (21:38:45.9-21:38:49.0Z). The remaining 5 are status-0 aborts on sync/firstsync and LegacyPermissions from the same page teardown. Client ASN Cogeco Connexion (same as the qbo2/xero3 bursts). Backend clean: gateway APM errors 13 in 21:10-21:50Z vs 4 same window 24h earlier (small absolute). Internal m11 account, no customer impact.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-11T21:16:11Z",
+    "last_seen": "2026-12-11T21:16:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error *xhr* @account_name:m11stockappsqbdt2 -- expect status_code 0 on /api/analytics/user/Event (GoTo Screen) from a single session within seconds, with 0 server-side errors; real 4xx/5xx, multiple concurrent sessions, or other endpoints means this FA does NOT apply",
+    "recommendation": "Account-scoped so it cannot shadow ki-2026-05-21-gateway-microservices-timeout. 4th/5th internal m11 account in the GoTo Screen beacon-burst class (m11skynetpstesting, m11stockappsxero3, m11stockappsqbo2, m11stockappsqbdt2, m11stockappsqbog2). Fix at source: throttle/batch the GoTo Screen analytics Event call in method-ui, or exclude /api/analytics/user/Event status 0 from monitor 77419271."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-11-m11stockappsqbog2-runtime-analytics-beacon-burst-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: m11stockappsqbog2"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 triggered on @account_name:m11stockappsqbog2 at 21:39:11Z (DD events API, degraded cycle; same DD ts as the m11stockappsqbdt2 re-trigger). 21:00-22:05Z: 105 method-ui XHR error logs, 104 of them POST /api/analytics/user/Event?eventName=GoTo+Screen with status_code 0 from ONE session (966732d6) in 0.6s (21:38:46.2-21:38:46.8Z) on /apps/Default.aspx#/, Cogeco ASN. Its burst started within 0.3s of m11stockappsqbdt2's 21:38:45.9Z burst, so one automated runner is driving several internal m11 accounts in parallel. Backend clean (gateway APM errors 13 vs 4 24h-ago). No customer impact.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-11T21:39:11Z",
+    "last_seen": "2026-12-11T21:39:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error *xhr* @account_name:m11stockappsqbog2 -- expect status_code 0 on /api/analytics/user/Event (GoTo Screen) from a single session within seconds, with 0 server-side errors; real 4xx/5xx, multiple concurrent sessions, or other endpoints means this FA does NOT apply",
+    "recommendation": "Account-scoped so it cannot shadow ki-2026-05-21-gateway-microservices-timeout. 4th/5th internal m11 account in the GoTo Screen beacon-burst class (m11skynetpstesting, m11stockappsxero3, m11stockappsqbo2, m11stockappsqbdt2, m11stockappsqbog2). Fix at source: throttle/batch the GoTo Screen analytics Event call in method-ui, or exclude /api/analytics/user/Event status 0 from monitor 77419271."
   }
 ]
