@@ -3427,5 +3427,27 @@
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error @account_name:cstsystems2 -- expect status_code 0 / Failed to load only, one dominant session, ISP ASN, 0 server-side spans on the tenant host; multiple sessions or real 4xx/5xx means this FA does NOT apply",
     "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout. Second single-session status-0 FA on 77419271 today (after gimbelsmechanicalsolutions); structural fix is the same: require >=2 distinct sessions or exclude http.status_code:0."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-11-solariscanada-single-session-shaw-isp-network-drop-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: solariscanada"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 went Warn at 13:28:11Z on @account_name:solariscanada and recovered at 13:30:11Z (DD events API, degraded cycle). DD logs service:method-ui status:error *xhr* @account_name:solariscanada 13:00-13:45Z returned 28 events (full set), all inside 29 seconds (13:24:26-13:24:55Z). All 28 were http.status_code 0 ('Failed to load', origin network) GETs from ONE anonymous MethodUI session (877dfd7c) in desktop Chrome/Windows on a Shaw Communications residential IP (AS6327): cdn.method.me/method-ui/info/version.json x14 and solariscanada.method.me/api/system/GetSessionData x14. Both a CDN host and the tenant host failed in the same seconds, so the client's connection dropped. Server side was clean: 0 non-method-ui error logs for the account 13:00-13:45Z; gateway APM errors 5 on 67.1k hits 13:10-13:40Z (4 on 63.6k same window 7d earlier). Not a Method outage.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-11T13:28:11Z",
+    "last_seen": "2026-12-11T13:28:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error *xhr* @account_name:solariscanada -- expect 100% status_code 0 from a single session on one residential ISP within seconds (version.json + GetSessionData polling), 0 server-side errors; multiple sessions/ASNs or real 4xx/5xx means this FA does NOT apply",
+    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout (match_kb.py --all hit only on the generic monitor phrase). Same single-session status-0 family as the per-account XHR FAs since 11-22; the scalable fix is excluding @http.status_code:0 (or requiring >=2 sessions) on monitor 77419271."
   }
 ]
