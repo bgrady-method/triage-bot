@@ -3495,5 +3495,27 @@
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error @account_name:xcelhomecomfort2 -- expect status_code 0 from a single session on one residential ISP within ~2 min (EnqueueEvent + search + segment.io failing together), 0 server-side errors; multiple sessions/ASNs or real 4xx/5xx means this FA does NOT apply",
     "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout (match_kb.py hit only on the generic monitor phrase). Same single-session status-0 family as the per-account XHR FAs since 11-22; the scalable fix is excluding @http.status_code:0 (or requiring >=2 sessions) on monitor 77419271."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-11-m11stockappsxero3-runtime-analytics-beacon-burst-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: m11stockappsxero3"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 triggered at 16:52:11Z on @account_name:m11stockappsxero3 and recovered at 16:57:11Z (DD events API, degraded cycle). In 16:35-17:05Z the account had 153 method-ui error events. 144 came from ONE session (95ddfef8) on ONE client IP on a residential ISP (Cogeco, Ontario) in desktop Chrome. 142 of them were POST /api/analytics/user/Event?eventName=GoTo+Screen, all http.status_code 0 (error.origin network, 'Failed to load'), all logged within the same second (16:51:31Z) on the runtime page /apps/Default.aspx#/. The client fired a burst of GoTo Screen analytics beacons and the browser dropped them before any response. The other 11 events were ResizeObserver/template-load console noise and one LegacyPermissions status-0 XHR. Server side was clean: 0 non-method-ui error logs naming the account in 16:30-17:05Z. Gateway APM errors (trace.aspnet_core.request.errors{service:gateway,env:prod}) were 8 in 16:35-17:05Z vs 7 in the same window 24h earlier. Over 7 days, errors on this endpoint are dominated by two Method-internal m11 accounts (m11skynetpstesting 810, m11stockappsxero3 142, in a 1000-event capped sample). This is the same mechanism as fa-2026-12-06-m11skynetpstesting-designer-analytics-beacon-burst-xhr-noise, but in the runtime instead of the Designer. There was no customer impact.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-11T16:52:11Z",
+    "last_seen": "2026-12-11T16:52:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error @account_name:m11stockappsxero3 -- expect status_code 0 on /api/analytics/user/Event (GoTo Screen) from a single session within ~1s, with 0 server-side errors; real 4xx/5xx, multiple sessions, or other endpoints means this FA does NOT apply",
+    "recommendation": "Scoped to the internal test account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout (match_kb.py hit only on the bare monitor title/id). This is the 2nd account to show the un-debounced GoTo Screen beacon burst (after m11skynetpstesting on 12-06), now in the runtime as well as the Designer. Frontend follow-up: throttle or batch the analytics Event call, or exclude /api/analytics/user/Event with status 0 from monitor 77419271."
   }
 ]
