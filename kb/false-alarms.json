@@ -1878,8 +1878,8 @@
     "reason": "Monitor 77419271 (>40 XHR errors / 5min by @account_name) Triggered on @account_name:crotega 2026-11-22T21:42:11Z, Warn 21:47:11Z, Recovered 21:48:11Z. DD logs service:method-ui status:error *xhr* @account_name:crotega 21:30-21:55Z: 100 events (limit-capped), 100% http.status_code 0 / error.origin network / 'Failed to load', 100% from AS8075 Microsoft Corporation (type hosting, Azure US-East region), 25 distinct client IPs, 34 sessions (~3 errors each), empty user_identity, all on crotega.method.ws/apps/Public.aspx (one public app), 97/100 the aborted 'Runtime Button Clicked' analytics beacon POST, all within 21:41-21:43Z. Desktop Chrome 152-155 UAs (not HeadlessChrome). 0 ES error docs mentioning crotega, 0 non-method-ui DD error logs for crotega, 0 ms-gateway-api error logs 21:38-21:46Z. Reading: a distributed Azure-hosted automated client swarm (link-scanner / crawler pattern) on a public app page aborting fire-and-forget analytics beacons, not users hitting a backend failure. Same family as fa-2026-11-20-tcg3-headless-crawler-public-app-xhr-noise and fa-2026-08-15-sommselection-bingbot-analytics-beacon-noise. Caveat: Azure Virtual Desktop / Cloud PC users would also egress from AS8075; 34 simultaneous anonymous sessions on a Sunday is the reason this was judged automated.",
     "silence_for": "24h",
     "first_seen": "2026-11-22T21:42:11Z",
-    "last_seen": "2026-12-11T15:33:11Z",
-    "occurrences": 11,
+    "last_seen": "2026-12-11T17:34:11Z",
+    "occurrences": 12,
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error *xhr* @account_name:crotega -- expect status_code 0, 100% AS8075 hosting ASN, empty user_identity, analytics beacon URLs, 0 server-side errors",
     "recommendation": "Scoped to crotega on purpose so it cannot shadow ki-2026-05-21-gateway-microservices-timeout. If a matched fire shows residential/business ASNs, non-zero status codes, or server-side errors, this FA does not apply. Broader fix (3rd account with this shape): have monitor 77419271 exclude http.status_code:0 analytics-beacon URLs and hosting-type ASNs.",
@@ -1887,7 +1887,8 @@
       "2026-11-30 triage (hash ee099c8a04013c3a): Warn 20:48:11Z / Triggered 20:49:11Z / Warn 20:55:11Z / Recovered 20:56:11Z. DD logs service:method-ui status:error @account_name:crotega 20:30-21:00Z: 171 events, 171/171 status 0, 170/171 AS8075 Microsoft (hosting, Boydton VA), 58 sessions / 34 IPs, empty user_identity, application_type Public (Public.aspx), 168/171 analytics 'Runtime Button Click' beacon POSTs, 3 HeadlessChrome UAs. 0 non-method-ui errors for the account; 0 in the same window 11-29. Same shape as the declared evidence_query -> FA applies, occ 7->8.",
       "2026-12-08 18:10Z triage (degraded cycle, hash 505cc250423ac248): 77419271 Warn on crotega 17:09:11Z -> Recovered 17:10:11Z (DD events API). DD logs service:method-ui status:error @account_name:crotega 16:55-17:20Z = 27 events (17:04:55-17:08:27Z): 27/27 http.status_code 0, 27/27 AS8075 Microsoft (hosting), empty user_identity, application_type Public, ~9 sessions x3 errors, 24/27 'Runtime Button Clicked' analytics beacon POSTs on distinct Public record URLs, Chrome/Windows UAs. 0 non-method-ui error logs mentioning crotega; fleet APM trace.aspnet_core.request.errors 17:00-17:15Z = 4 (gateway 2) vs 15 (gateway 7) same window 24h earlier. Matches the declared evidence_query -> FA applies, occ 8->9. First weekday business-hours fire of this FA (prior fires were evenings/weekend).",
       "2026-12-11 15:10Z triage (degraded cycle, hash d386953c7507c53b + satellite c2f90447b54f7482): 77419271 Warn on crotega 14:37:11Z -> Triggered 14:38:11Z -> Recovered 14:42:11Z (DD events API). DD logs service:method-ui status:error @account_name:crotega 14:20-14:50Z = 65 events (14:36-14:38Z): 56 http.status_code 0 + 9 'Uncaught Object Not Found Matching Id:10, MethodName:update' (scanner/WebView host artifact, no status), 65/65 AS8075 Microsoft (hosting), 13 client IPs, empty user identity, application_type Public, 54/65 'Runtime Button Clicked' analytics beacon POSTs. 0 non-method-ui error logs mentioning crotega; fleet APM trace.aspnet_core.request.errors 14:30-14:45Z = 12 (ms-scheduler-api 6, gateway 6) vs 4 same window 24h earlier -- small, unrelated to the tenant. Matches the declared evidence_query -> FA applies, occ 9->10. 2nd weekday business-hours fire.",
-      "2026-12-11 16:10Z triage (degraded cycle, hash 216e389a768015e3, sat fac3d792e53d6815): 77419271 Triggered on crotega 15:33:11Z, Recovered 15:42:11Z, re-Warn 15:41:11Z (DD events API). DD logs service:method-ui status:error @account_name:crotega 15:20-15:50Z = 680 events (15:32-15:40Z, peak 15:34Z 244): 680/680 http.status_code 0, 100% AS8075 Microsoft hosting, 46 client IPs, 231 sessions, empty user_identity, Public app on crotega.method.ws; 662 are 'Runtime Button Clicked' analytics-beacon POSTs. 0 non-method-ui error logs for the tenant. Fleet APM trace.aspnet_core.request.errors 15:25-15:45Z = 10 vs 6 same window 24h earlier (gateway 4, ms-scheduler-api 3). Larger swarm than the 14:37Z fire (65 events), same shape. FA holds (occ 10->11); second fire today."
+      "2026-12-11 16:10Z triage (degraded cycle, hash 216e389a768015e3, sat fac3d792e53d6815): 77419271 Triggered on crotega 15:33:11Z, Recovered 15:42:11Z, re-Warn 15:41:11Z (DD events API). DD logs service:method-ui status:error @account_name:crotega 15:20-15:50Z = 680 events (15:32-15:40Z, peak 15:34Z 244): 680/680 http.status_code 0, 100% AS8075 Microsoft hosting, 46 client IPs, 231 sessions, empty user_identity, Public app on crotega.method.ws; 662 are 'Runtime Button Clicked' analytics-beacon POSTs. 0 non-method-ui error logs for the tenant. Fleet APM trace.aspnet_core.request.errors 15:25-15:45Z = 10 vs 6 same window 24h earlier (gateway 4, ms-scheduler-api 3). Larger swarm than the 14:37Z fire (65 events), same shape. FA holds (occ 10->11); second fire today.",
+      "2026-12-11 18:11Z triage (degraded cycle, hash b7d364da20b6d133): 77419271 Warn on crotega 17:34:11Z -> Recovered 17:37:11Z (DD events API). DD logs service:method-ui status:error @account_name:crotega 17:20-17:40Z = 33 events (17:31-17:37Z): 33/33 status 0, 33/33 AS8075 Microsoft (hosting; Phoenix, Boydton, Des Moines, San Antonio, Moses Lake), 11 sessions x3, 9 IPs, empty user_identity, all on crotega.method.ws/apps/Public.aspx, 33/33 'Runtime Button Clicked' analytics beacon POSTs. 0 error spans on host crotega.method.ws; gateway APM errors 17:20-17:40Z = 2 vs 4 24h earlier. Matches evidence_query -> FA applies, occ 11->12 (3rd fire today)."
     ]
   },
   {
@@ -3517,5 +3518,27 @@
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error @account_name:m11stockappsxero3 -- expect status_code 0 on /api/analytics/user/Event (GoTo Screen) from a single session within ~1s, with 0 server-side errors; real 4xx/5xx, multiple sessions, or other endpoints means this FA does NOT apply",
     "recommendation": "Scoped to the internal test account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout (match_kb.py hit only on the bare monitor title/id). This is the 2nd account to show the un-debounced GoTo Screen beacon burst (after m11skynetpstesting on 12-06), now in the runtime as well as the Designer. Frontend follow-up: throttle or batch the analytics Event call, or exclude /api/analytics/user/Event with status 0 from monitor 77419271."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-11-theislandcompany-single-session-mobilenative-att-beacon-abort-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: theislandcompany"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 went Warn on @account_name:theislandcompany at 17:35:11Z and recovered at 17:37:11Z (DD events API, degraded cycle). DD logs service:method-ui status:error @account_name:theislandcompany 17:20-17:40Z returned 47 events; 43 of them came from ONE session (8a243076) / ONE user identity (7d7aef6f) on AT&T Enterprises (ISP, Charleston SC), on the MobileNative runtime (apps/Default.aspx, screen 52315c96) in two bursts (17:31Z 24, 17:35Z 14). 29 were status-0 aborted 'Runtime Button Clicked/MobileNative' analytics beacon POSTs and 1 a status-0 runtime documents POST; the rest were chronic fleet-wide JS errors (Minified Redux error #7, 'screens[t.payload.panelKey]' undefined) that run ~7-8k and ~1.2-1.5k per weekday across 160-370 accounts and are flat 12-07..12-11 (not a regression). The other 4 events were 3 other users, 1-2 each. 0 server-side error spans on host theislandcompany.method.me; gateway APM errors 17:20-17:40Z = 2 vs 4 24h earlier. Single mobile user on a flaky link tapping buttons whose beacons abort.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-11T17:35:11Z",
+    "last_seen": "2026-12-11T17:35:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error @account_name:theislandcompany -- expect status_code 0 analytics-beacon (Runtime Button Clicked/MobileNative) POSTs from a single session on one ISP within a minute or two, 0 server-side errors; multiple sessions/ASNs or real 4xx/5xx means this FA does NOT apply",
+    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout (match_kb.py hit only on the generic monitor phrase). Same single-session status-0 analytics-beacon family as the other per-account 77419271 FAs; the scalable fix is excluding @http.status_code:0 on /runtime/api/v1/analytics/* (or requiring >=2 sessions) on monitor 77419271."
   }
 ]

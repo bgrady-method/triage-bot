@@ -4887,8 +4887,8 @@
     "id": "ki-2026-07-28-tables-fields-editview-viewgen-failed-after-retry",
     "title": "ms-tables-fields-api EditView view-regeneration fails after retry (System.Exception 'Failed to generate view {X} after retry') -- 4th distinct bug class on monitor 299251404",
     "first_seen": "2026-07-28T17:48:24Z",
-    "last_seen": "2026-12-04T07:55:24Z",
-    "occurrences": 10,
+    "last_seen": "2026-12-11T17:17:24Z",
+    "occurrences": 11,
     "match": {
       "channels": [
         "alert-system",
@@ -4916,7 +4916,7 @@
     "confidence": 0.7,
     "evidence_source": "elasticsearch",
     "evidence_query": "fields.dd_service.keyword:tables-fields AND level.keyword:Error AND message.keyword:\"SaveFieldLegacyExtended Failed\"",
-    "last_notified_at": "2026-12-04T07:55:24Z",
+    "last_notified_at": "2026-12-11T17:17:24Z",
     "notes": [
       {
         "ts": "2026-08-02T17:12:00Z",
@@ -4937,6 +4937,10 @@
       {
         "ts": "2026-12-04T11:13:00Z",
         "note": "2026-12-04 degraded cycle (hash d526a64af0a4a822 + satellites 6497a96138d5dd1b/f5db72709efb3fef/1e884180f73ea877): occ#10 via monitor 299251404 Warn 07:55:24Z -> Triggered 07:56:24Z -> Warn 07:58:24Z -> Recovered 08:01:24Z -> Warn 08:20:24Z -> Recovered 08:25:24Z. ES 401, so verified via APM ONLY: 7 request errors 07:55-08:20Z, ALL post_/v1/field/savefieldlegacyextended HTTP 500, 100% tenant goodchemistry (gateway resource /tables-fields/field/goodchemistry/...). Mechanism confirmed in-span: 4/7 traces (6b127206..., 6b127207..., 6b127221..., 6b127222...) each call classic WebService.asmx op=createview TWICE (attempt + retry ~0.6s apart), and BOTH classic `ALTER VIEW viewGCWholesaleListing` spans error with SqlException \"Invalid column name 'ImportIdentity'.\" (DataAccess.cs, handled) -> TryGenerateView false -> 500 after ~650-830ms. Preceding spans show INSERT INTO spiderColumns (new field metadata committed) before view regen. NEW: the underlying SQL error for this class is directly visible on APM classic/methodwebservice spans (status:error, error.message) even when ES is down -- query `service:classic/methodwebservice status:error resource_name:*view<Table>*`. Remaining 3/7 (07:55:17Z 412ms, 08:19:53Z 242ms, 08:19:54Z 8ms) have no SQL/createview child spans -> pre-DB failure, class not determinable without ES. Same tenant also tripped the monitor at 06:01Z with 1 fast pre-DB 500 (separate group 4fd8549d5e085faf, not counted here). Account impact: goodchemistry not_found (prod3/4/5 unconfigured). Gate: last_notified_at 11-24T14:43:24Z (>24h) -> POSTED. See docs/investigations/2026-12-04-d526a64af0a4a822.md."
+      },
+      {
+        "ts": "2026-12-11T18:11:30Z",
+        "note": "2026-12-11 18:11Z triage (degraded cycle, hash 1264073735f52100): 299251404 Warn 17:17:24Z -> Recovered 17:22:24Z. By-resource error metric 17:05-17:30Z: 8 errors, all post_/v1/field/savefieldlegacyextended (17:11:40-17:20:30Z); 17:15Z 5m bucket 5 errors / 358 hits = 1.4% (warn 1%). 6/6 indexed gateway error spans = tenant mokanfastenerandsupply (first time for this tenant), 500 in 720-1152ms. Trace 6b1c300c...28cb: tables-fields commits spiderColumns INSERT + spiderRelationships INSERT, then classic/methodwebservice CREATE VIEW viewFK_... then ALTER VIEW fails twice (attempt + retry). VERIFIED root SQL error via APM (classic/methodwebservice error.message, ES 401): 'Column names in each view or function must be unique. Column name 'Item_RecordID' in view or function 'viewInvCountLine'/'viewInvCutQueue'/'viewInvSkuAlias' is specified more than once' and same with 'Customer_RecordID' in 'viewInvCustomerAlias'. So one concrete WHY for fnCreateViewFromTableName failing: the view generator emits a duplicate <Parent>_RecordID alias when a table gets a lookup relationship to a parent it already joins (hypothesis: second lookup to Item/Customer; the column alias is derived from the parent table name, not the relationship/field name). User adding lookups to 4 Inv* tables in a row (InvCountLine, InvCustomerAlias, InvCutQueue, InvSkuAlias); spider metadata is committed but the 4 views are stale. occ 10->11."
       }
     ],
     "owning_team": "Admin"
