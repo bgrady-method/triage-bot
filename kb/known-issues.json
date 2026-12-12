@@ -2368,8 +2368,8 @@
     "id": "ki-2026-07-03-ms-scheduler-api-seriesid-negative-recordid",
     "title": "ms-scheduler-api GetSeriesAsync throws InvalidOperationException when called with recordId=-1 (chronic, code-level missing-guard bug, now confirmed across multiple accounts, ~10-21+/day for 7+ days)",
     "first_seen": "2026-06-26T00:00:00Z",
-    "last_seen": "2026-12-11T21:59:33Z",
-    "occurrences": 165,
+    "last_seen": "2026-12-12T20:16:33Z",
+    "occurrences": 166,
     "match": {
       "channels": [
         "alert-system",
@@ -2619,8 +2619,8 @@
     "id": "ki-2026-07-04-crm-amqp-consumer-monitor-family-quiet-period-flap",
     "title": "New team:crm AMQP-consumer heartbeat/throughput-stall monitors (5 sibling IDs, created 2026-07-02) intermittently trip on quiet-period low-traffic dips, then self-recover within minutes — no corroborating errors",
     "first_seen": "2026-07-04T13:07:31Z",
-    "last_seen": "2026-12-12T17:18:31Z",
-    "occurrences": 266,
+    "last_seen": "2026-12-12T20:45:31Z",
+    "occurrences": 267,
     "match": {
       "channels": [
         "alert-system",
