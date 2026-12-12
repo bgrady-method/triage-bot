@@ -840,8 +840,8 @@
     "id": "ki-2026-05-24-runtime-core-rtc-p95-recurring",
     "title": "runtime-core-api RTC Screen Load / Action Execution p95 latency recurring spikes (latency-only, no errors)",
     "first_seen": "2026-05-23T17:54:29Z",
-    "last_seen": "2026-12-12T10:39:20Z",
-    "occurrences": 321,
+    "last_seen": "2026-12-12T11:08:20Z",
+    "occurrences": 322,
     "match": {
       "channels": [
         "alert-system",
@@ -2619,8 +2619,8 @@
     "id": "ki-2026-07-04-crm-amqp-consumer-monitor-family-quiet-period-flap",
     "title": "New team:crm AMQP-consumer heartbeat/throughput-stall monitors (5 sibling IDs, created 2026-07-02) intermittently trip on quiet-period low-traffic dips, then self-recover within minutes — no corroborating errors",
     "first_seen": "2026-07-04T13:07:31Z",
-    "last_seen": "2026-12-12T10:59:21Z",
-    "occurrences": 263,
+    "last_seen": "2026-12-12T11:59:21Z",
+    "occurrences": 264,
     "match": {
       "channels": [
         "alert-system",
