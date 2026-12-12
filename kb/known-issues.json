@@ -2619,8 +2619,8 @@
     "id": "ki-2026-07-04-crm-amqp-consumer-monitor-family-quiet-period-flap",
     "title": "New team:crm AMQP-consumer heartbeat/throughput-stall monitors (5 sibling IDs, created 2026-07-02) intermittently trip on quiet-period low-traffic dips, then self-recover within minutes — no corroborating errors",
     "first_seen": "2026-07-04T13:07:31Z",
-    "last_seen": "2026-12-12T14:33:31Z",
-    "occurrences": 265,
+    "last_seen": "2026-12-12T17:18:31Z",
+    "occurrences": 266,
     "match": {
       "channels": [
         "alert-system",
@@ -3112,6 +3112,10 @@
       {
         "ts": "2026-12-12T15:20:00Z",
         "note": "2026-12-12 degraded cycle: 302057011 Triggered 14:33:31Z, Recovered 14:36:31Z, hash d5b455c95dd3ec15. Rate 14:00-14:54Z was 0.2-1.9 msg/s (Saturday trough) and reached 2.7 at 14:54. 24h-ago same hour was 0.6-4.5 msg/s. 0 status:error logs. Suppressed (known-issue-window; last_notified 03:05:31Z)."
+      },
+      {
+        "ts": "2026-12-12T18:20:00Z",
+        "note": "2026-12-12 degraded cycle: 302057011 Triggered 17:18:31Z, Recovered 17:29:31Z, hash 538a053c5d64a346. The rate dropped from ~20-45 msg/s to 0.5-3.6 msg/s at ~17:01Z and stayed there through ~17:45Z, beyond the recovery. It never reached 0. The 17:00Z-to-now median was 1.85 msg/s. Last Saturday (12-05) at 17:00-17:45Z the median was 4.2 msg/s (min 1.1); Friday was 19.3. Upstream runtime-core-api hits for 16:30-17:45Z were 32.6k vs 39.4k on 12-05 (-17%). There were 0 status:error logs, and the sibling 302056909 5xx monitor was OK. Suppressed (known-issue-window; last_notified 03:05:31Z). Disclosure: the consumer rate drop (~-55% vs last Sat) is larger than the upstream drop (-17%). That is still consistent with the quiet-period theory but not proven; queue depth can't be checked by this bot."
       }
     ]
   },
