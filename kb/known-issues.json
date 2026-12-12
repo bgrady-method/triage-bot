@@ -840,8 +840,8 @@
     "id": "ki-2026-05-24-runtime-core-rtc-p95-recurring",
     "title": "runtime-core-api RTC Screen Load / Action Execution p95 latency recurring spikes (latency-only, no errors)",
     "first_seen": "2026-05-23T17:54:29Z",
-    "last_seen": "2026-12-09T11:03:20Z",
-    "occurrences": 319,
+    "last_seen": "2026-12-12T10:39:20Z",
+    "occurrences": 321,
     "match": {
       "channels": [
         "alert-system",
@@ -882,7 +882,7 @@
     "fix_jira": null,
     "fix_template": null,
     "confidence": 0.85,
-    "last_notified_at": "2026-12-09T08:11:18Z",
+    "last_notified_at": "2026-12-12T08:52:18Z",
     "prior_last_notified_at": "2026-11-29T08:28:20Z",
     "notes": [
       {
@@ -1136,6 +1136,14 @@
       {
         "ts": "2026-12-05T12:10:23Z",
         "note": "2026-12-05 occ#314 (degraded, hash ec9e7d030bed2105, +2 sats). 115456700 RTC Screen Load p95 Triggered 11:13:20Z, Recovered 11:14:20, Triggered 11:15:20, Recovered 11:18:20, Triggered 11:19:20, Recovered 11:20:20Z (one group). evidence_query 11:00-11:30Z: 168 pts, 1 >3s (3.40s @11:26:00Z) -- per-series p95 doesn't show the 5m-distribution breach (same as 326f0857). APM spans service:runtime-core-api @duration:>3s 11:05-11:30Z: 5 slow load/{screenid} requests on 3 tenants -- perfectlypurepools3 x3 (5.65s 11:11:08 trace 6b13f14c00000000e71078fd00aef53d, 6.51s 11:23:47, 3.12s 11:26:40), fujimats 3.57s 11:12:33 (3.42s SQL child), indianaautomotiveequipment 3.51s 11:19:06. Load hits ~100-137/5m (Saturday-low volume, so 5 slow requests move p95). service:runtime-core-api status:error env:prod 11:00-11:30Z: 0. Latency-only, partial reproduction. last_notified_at 10:54:18Z (<24h), 314 not %10 -> suppressed (known-issue-window). See docs/investigations/{D}-ec9e7d030bed2105.md."
+      },
+      {
+        "ts": "2026-12-12T11:12:24Z",
+        "note": "2026-12-12 degraded cycle: 117279738 RTC Action Execution p95 Trig 08:52:18Z + 08:59:18Z (rec 09:02Z), hash 846bdadc5e5b6a21 (+sat d7195dcafb5f8dc6). 8-24 action hits/5min (Saturday); 1-min p95 peaks 4.36s@08:46, 2.61s@08:59. Slow spans (>1.5s, all 200): cbma 5 (max 5.76s), trustviewaccountingandtaxservices 1, atomicoutsidestorage 1. 0 runtime-core-api error logs 08:40-10:55Z. Posted (last_notified 12-09T08:11:18Z >24h; occ 320 also %10)."
+      },
+      {
+        "ts": "2026-12-12T11:12:24Z",
+        "note": "2026-12-12 degraded cycle: 115456700 RTC Screen Load p95 Trig 10:39:20Z + 10:48:20Z (rec 10:51Z), hash 079726ca7b1762d8 (+sat 0b9e43713ec496da). 32-81 screen loads/5min. Peaks: 21.19s at 10:38:23Z on alocetsystem (internal Method account; 3 slow SQL children 2-4.8s, trace 6b1d241f00000000ef17b04a37aab21a), 7.84s perfectlypurepools3 10:46:58Z. Suppressed (notified 08:52:18Z same day)."
       }
     ],
     "owning_team": "Vertical App Experience"
@@ -1716,8 +1724,8 @@
     "id": "ki-2026-07-02-tables-fields-fieldtablenameref-null-linked-fields",
     "title": "ms-tables-fields-api ArgumentNullException on account-specific linked fields with null FieldTableNameRef -- App Update SaveViewBundleInternal fails 400 (chronic, account-specific)",
     "first_seen": "2026-05-28T17:27:49Z",
-    "last_seen": "2026-12-10T22:01:24Z",
-    "occurrences": 23,
+    "last_seen": "2026-12-11T22:39:24Z",
+    "occurrences": 24,
     "match": {
       "channels": [
         "alert-system",
@@ -1749,7 +1757,7 @@
     "fix_template": null,
     "confidence": 0.75,
     "owning_team": "Admin",
-    "last_notified_at": "2026-12-10T21:16:24Z",
+    "last_notified_at": "2026-12-11T22:39:24Z",
     "notes": [
       {
         "ts": "2026-09-24T20:16:24Z",
@@ -1810,6 +1818,10 @@
       {
         "ts": "2026-12-01T17:13:24Z",
         "note": "2026-12-01 17:13/17:24/17:38Z (occ 21, degraded: ES 401): 299251404 Warn x3 = app-update-agent retrying stellarair -- GetFieldListInternal 500 on viewFriendlyName=Activity (9 tf errors, 3 per retry, all stellarair) -> SaveViewBundleInternal 400 (trace 6b0ed5ba0000000013351a5819df91b5). Same account+view family as the 07-02 occurrence; FieldTableNameRef exception text NOT read (ES 401) -> mechanism inferred from APM signature. stellarair also failed in the 14:18Z templatedevv2 push storm (ki-2026-07-15) -- data condition still unrepaired 5 months on."
+      },
+      {
+        "ts": "2026-12-12T11:12:24Z",
+        "note": "2026-12-12 degraded cycle: 299251404 Warn 22:39:24Z (rec 22:44Z), hash afcbad9351a5b5a1. 3 errors, all GET /v1/field/getfieldlistinternal 500 at 22:38:40Z, against 187 hits in the 22:35Z 5-min bucket. All 3 traces are app-update-agent AppPublish for stellarair: SaveViewBundleInternal 400 (8.29s), then AppPublish.AppUpdateFailed. Same tenant as 12-10. Posted (last_notified 12-10T21:16:24Z >24h)."
       }
     ]
   },
@@ -2607,8 +2619,8 @@
     "id": "ki-2026-07-04-crm-amqp-consumer-monitor-family-quiet-period-flap",
     "title": "New team:crm AMQP-consumer heartbeat/throughput-stall monitors (5 sibling IDs, created 2026-07-02) intermittently trip on quiet-period low-traffic dips, then self-recover within minutes — no corroborating errors",
     "first_seen": "2026-07-04T13:07:31Z",
-    "last_seen": "2026-12-11T08:54:21Z",
-    "occurrences": 258,
+    "last_seen": "2026-12-12T10:59:21Z",
+    "occurrences": 263,
     "match": {
       "channels": [
         "alert-system",
@@ -2655,7 +2667,7 @@
     "fix_template": null,
     "confidence": 0.82,
     "owning_team": "CRM Experience (runtime-core-subscriber-api, per ownership.md:454) / Admin (mobile-notifications-stack, per ownership.md:416) — split by service; DD monitor tags say team:crm for both, ownership.md disagrees for the mobile-notifications component",
-    "last_notified_at": "2026-12-11T02:40:31Z",
+    "last_notified_at": "2026-12-12T03:05:31Z",
     "notes": [
       {
         "ts": "2026-07-04T16:10:00Z",
@@ -3076,6 +3088,26 @@
       {
         "ts": "2026-12-05T12:10:23Z",
         "note": "2026-12-05 hash dd1e2cac7fce6f0a: 302055141 [Re-No data] 11:45:21Z = renotify (renotify_interval 60m) of the No Data episode that began 10:45:21Z (d4ec2a4b, occ 243); Recovered 12:05:21Z. Continuation, not a new occurrence: occ NOT bumped (stays 243), last_seen updated. amqp hits as_rate 09:30-12:10Z: only 2 non-zero points (09:44 0.1/s, 12:04 0.067/s) -> ~2h20m with no messages, resumed with no catch-up burst; same window 24h earlier: 31 non-zero points (Saturday sparser, disclosed). service:method-mobile-notifications-subscriber status:error 09:30-12:10Z: 0 logs. Quiet-period No Data. Suppressed (last_notified 04:57:21Z <24h). See docs/investigations/{D}-dd1e2cac7fce6f0a.md."
+      },
+      {
+        "ts": "2026-12-12T11:12:24Z",
+        "note": "2026-12-12 degraded cycle: 302057011 runtime-core-subscriber Trig 02:26:31Z (rec 02:50Z), hash 829c0404837671e8. AMQP hits/15m 02:15Z=781, 02:30Z=1000 (12-05 same slots 3340/3220), back to 7.3k by 03:00Z; 0 error logs 01:30-03:30Z. Suppressed: 23h46m since last_notified 12-11T02:40:31Z."
+      },
+      {
+        "ts": "2026-12-12T11:12:24Z",
+        "note": "2026-12-12 degraded cycle: 302057011 re-Trig 03:05:31Z (rec 03:10Z), hash ccb462533771bc1b. Same trough tail. Posted (>24h since 12-11T02:40:31Z; also occ%10==0)."
+      },
+      {
+        "ts": "2026-12-12T11:12:24Z",
+        "note": "2026-12-12 degraded cycle: 302055141 mobile-notifications-subscriber No data 06:15:21Z + Re-No data 07:15:21Z (rec 07:37Z), hash 7244e4f0109919ae (+sat b4e922cffb214eee). AMQP hits/h 04Z=2, 05Z=3, 06Z=0, 07Z=39 (12-05: 05Z=6, 06Z=0, 07Z=3). 0 error logs 05:00-11:10Z. Suppressed (notified 03:05:31Z)."
+      },
+      {
+        "ts": "2026-12-12T11:12:24Z",
+        "note": "2026-12-12 degraded cycle: 302055141 No data 09:07:21Z (rec 09:49Z), hash cd2899fff19c6f86. 08Z=9, 09Z=3 hits; Saturday sparse. Suppressed."
+      },
+      {
+        "ts": "2026-12-12T11:12:24Z",
+        "note": "2026-12-12 degraded cycle: 302055141 No data 10:59:21Z (still No Data at 11:10Z), hash 0c4348010dca5606. 10Z hour bucket empty. Suppressed."
       }
     ]
   },
@@ -4295,8 +4327,8 @@
     "id": "ki-2026-07-07-notifications-p95-latency-monitor-noise",
     "title": "[CRM][P2] notifications P95 latency high monitor fires but re-query of the same evaluation window shows the metric never approaches the threshold -- monitor/data artifact, not real latency",
     "first_seen": "2026-07-06T10:01:07Z",
-    "last_seen": "2026-12-10T09:31:07Z",
-    "occurrences": 62,
+    "last_seen": "2026-12-12T06:36:07Z",
+    "occurrences": 63,
     "match": {
       "channels": [
         "alert-system",
@@ -4322,7 +4354,7 @@
     "fix_template": null,
     "confidence": 0.72,
     "owning_team": "CRM Experience",
-    "last_notified_at": "2026-12-10T09:31:07Z",
+    "last_notified_at": "2026-12-12T06:36:07Z",
     "notes": [
       {
         "ts": "2026-07-06T11:40:00Z",
@@ -4455,6 +4487,10 @@
       {
         "ts": "2026-12-04T11:13:00Z",
         "note": "2026-12-04 occ 58 (hash 69481da1fc8f2d7a; Triggered 09:31:07Z, Recovered 09:41:07Z; posted -- last_notified 12-02T09:31:07Z, 48h). p95:trace.aspnet.request{service:notifications,env:prod} 09:00-10:15Z: 150 points, 1 >1s = 1.03s @09:30:00Z (next 0.21s @09:30:30Z), else <=0.03s. By resource 09:25-09:35Z: get_/signalr/connect p95/max 69,407.2s @09:30:00Z (~19.3h connection-lifetime span), post_/signalr/reconnect 182.6s, post_/signalr/poll 179.0s, negotiate 2.9s -- all signalr. Hits burst 1,746/30s @09:30:30Z (~9x the ~190 baseline) = reconnect storm at the daily ~09:30Z recycle. 0 error logs 09:00-10:15Z. Same mechanism. See docs/investigations/2026-12-04-69481da1fc8f2d7a.md."
+      },
+      {
+        "ts": "2026-12-12T11:12:24Z",
+        "note": "2026-12-12 degraded cycle: 302056327 Trig 06:36:07Z (rec 06:46Z), hash 4125e4b7e6f76b22. Native-resolution p95/max of trace.aspnet.request{service:notifications}: every point <=0.1s except ONE 20,400s (~5.7h) request at 06:34Z, i.e. a long-lived SignalR connection closing. Hits flat ~1.05-1.4k/5min, 0 error logs. Not the 09:30Z reconnect storm; same monitor-noise mechanism. Posted (last_notified 12-10T09:31:07Z >24h)."
       }
     ]
   },
