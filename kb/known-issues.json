@@ -2619,8 +2619,8 @@
     "id": "ki-2026-07-04-crm-amqp-consumer-monitor-family-quiet-period-flap",
     "title": "New team:crm AMQP-consumer heartbeat/throughput-stall monitors (5 sibling IDs, created 2026-07-02) intermittently trip on quiet-period low-traffic dips, then self-recover within minutes — no corroborating errors",
     "first_seen": "2026-07-04T13:07:31Z",
-    "last_seen": "2026-12-12T11:59:21Z",
-    "occurrences": 264,
+    "last_seen": "2026-12-12T14:33:31Z",
+    "occurrences": 265,
     "match": {
       "channels": [
         "alert-system",
@@ -3108,6 +3108,10 @@
       {
         "ts": "2026-12-12T11:12:24Z",
         "note": "2026-12-12 degraded cycle: 302055141 No data 10:59:21Z (still No Data at 11:10Z), hash 0c4348010dca5606. 10Z hour bucket empty. Suppressed."
+      },
+      {
+        "ts": "2026-12-12T15:20:00Z",
+        "note": "2026-12-12 degraded cycle: 302057011 Triggered 14:33:31Z, Recovered 14:36:31Z, hash d5b455c95dd3ec15. Rate 14:00-14:54Z was 0.2-1.9 msg/s (Saturday trough) and reached 2.7 at 14:54. 24h-ago same hour was 0.6-4.5 msg/s. 0 status:error logs. Suppressed (known-issue-window; last_notified 03:05:31Z)."
       }
     ]
   },
