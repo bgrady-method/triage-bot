@@ -840,8 +840,8 @@
     "id": "ki-2026-05-24-runtime-core-rtc-p95-recurring",
     "title": "runtime-core-api RTC Screen Load / Action Execution p95 latency recurring spikes (latency-only, no errors)",
     "first_seen": "2026-05-23T17:54:29Z",
-    "last_seen": "2026-12-12T11:08:20Z",
-    "occurrences": 322,
+    "last_seen": "2026-12-13T09:05:18Z",
+    "occurrences": 324,
     "match": {
       "channels": [
         "alert-system",
@@ -882,7 +882,7 @@
     "fix_jira": null,
     "fix_template": null,
     "confidence": 0.85,
-    "last_notified_at": "2026-12-12T08:52:18Z",
+    "last_notified_at": "2026-12-13T09:05:18Z",
     "prior_last_notified_at": "2026-11-29T08:28:20Z",
     "notes": [
       {
@@ -2619,8 +2619,8 @@
     "id": "ki-2026-07-04-crm-amqp-consumer-monitor-family-quiet-period-flap",
     "title": "New team:crm AMQP-consumer heartbeat/throughput-stall monitors (5 sibling IDs, created 2026-07-02) intermittently trip on quiet-period low-traffic dips, then self-recover within minutes — no corroborating errors",
     "first_seen": "2026-07-04T13:07:31Z",
-    "last_seen": "2026-12-12T21:47:31Z",
-    "occurrences": 268,
+    "last_seen": "2026-12-13T10:17:21Z",
+    "occurrences": 276,
     "match": {
       "channels": [
         "alert-system",
@@ -2667,7 +2667,7 @@
     "fix_template": null,
     "confidence": 0.82,
     "owning_team": "CRM Experience (runtime-core-subscriber-api, per ownership.md:454) / Admin (mobile-notifications-stack, per ownership.md:416) — split by service; DD monitor tags say team:crm for both, ownership.md disagrees for the mobile-notifications component",
-    "last_notified_at": "2026-12-12T03:05:31Z",
+    "last_notified_at": "2026-12-13T00:30:31Z",
     "notes": [
       {
         "ts": "2026-07-04T16:10:00Z",
