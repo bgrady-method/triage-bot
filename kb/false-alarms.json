@@ -1294,8 +1294,8 @@
     "reason": "eda_orchestrator_api Kafka-produce error-ratio monitor (sum(last_5m):100 * errors/hits > 1%). DD metric re-query for the alert window (09:50:13-10:30:13Z) shows a legitimate traffic burst (baseline ~5-135 hits/10s climbing to ~2,900 hits/10s for ~90s right before the trigger) against exactly 1 total produce error in the whole 40-min window -- nowhere near a genuine 1% error rate over any real interval. 0 status:error DD logs on the service in-window. Same low-traffic/burst-ratio monitor-noise shape already documented on HTTP-status-ratio monitors (ki-2026-07-04-ms-account-api-4xx-spike-monitor-noise, ki-2026-07-07-gateway-4xx-spike-monitor-noise, fa-2026-07-12-mapi-5xx-rate-low-traffic-ratio-artifact), now confirmed on a Kafka-produce-ratio monitor too.",
     "silence_for": "24h",
     "first_seen": "2026-07-30T10:20:13Z",
-    "last_seen": "2026-12-12T11:54:12Z",
-    "occurrences": 5,
+    "last_seen": "2026-12-13T21:37:12Z",
+    "occurrences": 6,
     "notes": [
       {
         "ts": "2026-07-30T14:29:00Z",
@@ -1304,6 +1304,10 @@
       {
         "ts": "2026-11-22T22:12:00Z",
         "note": "2026-11-22 degraded cycle: 296639892 Warn 21:46:12Z, recovered 21:51:12Z (hash 55182ac9e76ad202). DD metric trace.kafka.produce.errors{service:eda_orchestrator_api,env:prod} = exactly 1 error (@21:46:10Z) in 21:30-22:00Z and 1 in the prior 24h; produce hits 950 in the 5-min eval window 21:41:10-21:46:20Z (~0.1%, warn-tier only, crit 1%). 0 eda_orchestrator_api error logs 21:35-21:55Z. Same single-error-vs-ratio mechanism."
+      },
+      {
+        "ts": "2026-12-13T22:15:00Z",
+        "note": "2026-12-13 degraded cycle: 296639892 Warn 21:37:12Z (rec 21:42:12Z) + Warn 21:52:12Z (rec 21:57:12Z), hashes 112842d174868f6b / ac13ca48adcfacc1. trace.kafka.produce.errors{service:eda_orchestrator_api,env:prod} = exactly 2 errors 21:20-22:05Z (21:36:40Z, 21:51:30Z), 1 per Warn; produce hits 423-1,577 per 5-min bucket (~0.1%, warn-tier only). 0 error logs 21:20-22:05Z."
       }
     ]
   },
