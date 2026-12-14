@@ -2619,8 +2619,8 @@
     "id": "ki-2026-07-04-crm-amqp-consumer-monitor-family-quiet-period-flap",
     "title": "New team:crm AMQP-consumer heartbeat/throughput-stall monitors (5 sibling IDs, created 2026-07-02) intermittently trip on quiet-period low-traffic dips, then self-recover within minutes — no corroborating errors",
     "first_seen": "2026-07-04T13:07:31Z",
-    "last_seen": "2026-12-13T21:21:31Z",
-    "occurrences": 288,
+    "last_seen": "2026-12-14T06:04:21Z",
+    "occurrences": 293,
     "match": {
       "channels": [
         "alert-system",
@@ -2667,7 +2667,7 @@
     "fix_template": null,
     "confidence": 0.82,
     "owning_team": "CRM Experience (runtime-core-subscriber-api, per ownership.md:454) / Admin (mobile-notifications-stack, per ownership.md:416) — split by service; DD monitor tags say team:crm for both, ownership.md disagrees for the mobile-notifications component",
-    "last_notified_at": "2026-12-13T14:16:31Z",
+    "last_notified_at": "2026-12-13T23:46:31Z",
     "notes": [
       {
         "ts": "2026-07-04T16:10:00Z",
@@ -3116,6 +3116,10 @@
       {
         "ts": "2026-12-12T18:20:00Z",
         "note": "2026-12-12 degraded cycle: 302057011 Triggered 17:18:31Z, Recovered 17:29:31Z, hash 538a053c5d64a346. The rate dropped from ~20-45 msg/s to 0.5-3.6 msg/s at ~17:01Z and stayed there through ~17:45Z, beyond the recovery. It never reached 0. The 17:00Z-to-now median was 1.85 msg/s. Last Saturday (12-05) at 17:00-17:45Z the median was 4.2 msg/s (min 1.1); Friday was 19.3. Upstream runtime-core-api hits for 16:30-17:45Z were 32.6k vs 39.4k on 12-05 (-17%). There were 0 status:error logs, and the sibling 302056909 5xx monitor was OK. Suppressed (known-issue-window; last_notified 03:05:31Z). Disclosure: the consumer rate drop (~-55% vs last Sat) is larger than the upstream drop (-17%). That is still consistent with the quiet-period theory but not proven; queue depth can't be checked by this bot."
+      },
+      {
+        "ts": "2026-12-14T11:15:00Z",
+        "note": "2026-12-14 degraded catch-up (cutoff 12-13 21:52:12Z -> 11:07Z): 5 groups, occ 288->293. 302057011 fired 22:18 (Re-Trig), 23:46/00:04/00:22/00:52/01:22, 02:21, 03:06/03:31Z; trailing-15m rate at triggers 1.30-3.33 msg/s, never 0 (min 5-min bucket 177), 0 error logs; Monday 04-10Z hourly volume on par with 12-07 (08Z 472k vs 440k), so the 12-13 'still Alert at 22:07Z' concern is closed. 302055141 No data 06:04-06:14Z = 70-min pre-dawn traffic gap. Group 5293852c (occ 290) posted to #triage-results (occurrence-resurface); last_notified_at set to its fire-ts 23:46:31Z. Caution for future checks: `as_rate().rollup(avg,900)` on this metric is mis-scaled (read ~0.03-0.9); use as_count().rollup(sum,300)/300 or raw as_rate()."
       }
     ]
   },
