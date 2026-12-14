@@ -3741,5 +3741,27 @@
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error *xhr* @account_name:purearth2o -- expect status_code 0 from a single session on one cellular ISP within ~1-2 min (sync-widget polls + portal load failing together), 0 server-side errors; multiple sessions/ASNs or real 4xx/5xx means this FA does NOT apply",
     "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout (match_kb.py hit only on the generic monitor phrase). Same status-0 aborted-XHR family as the per-account 77419271 FAs since 11-20; the scalable fix is excluding @http.status_code:0 (or requiring >=2 sessions) on monitor 77419271."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-14-triplecreekturfllc-single-session-tmobile-portal-network-drop-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: triplecreekturfllc"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 (XHR errors per 5min by @account_name) Triggered (critical) on @account_name:triplecreekturfllc at 19:56:11Z and recovered 20:01:11Z (DD events API, degraded cycle). DD logs service:method-ui status:error @account_name:triplecreekturfllc 19:00-20:10Z returned 341 events (full set), ALL from ONE session (d7f27e09), application_type Portal, Mac Safari on T-Mobile USA (AS21928, likely a phone hotspot), 19:54:12Z-19:55:45Z (93s). 204 are http.status_code 0 XHRs and 137 are console 'Network Error' lines; no 4xx/5xx. The same 5 portal-load calls (preferences/v3/GetReleaseFeatureFlag x68, apps/screen/GetPortalOptions x34, apps/manage/<acct>/LegacyPermissions x34, account/learning/progress x34, preferences/v3/external/Account x34) were retried ~34 times in 93s while the client was offline. Server side clean: gateway APM trace.aspnet_core.request.errors 19:30-20:10Z = 9 vs 13 for the same window on 2026-12-07. Not a Method outage.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-14T19:56:11Z",
+    "last_seen": "2026-12-14T19:56:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error @account_name:triplecreekturfllc -- expect status_code 0 / console 'Network Error' from a single session on one cellular ISP within ~1-2 min, 0 server-side errors; multiple sessions/ASNs or real 4xx/5xx means this FA does NOT apply",
+    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout (match_kb.py hit only on the generic monitor phrase). Same status-0 family as the per-account 77419271 FAs since 11-20; the scalable fix is excluding @http.status_code:0 (or requiring >=2 sessions) on monitor 77419271. Secondary: the Portal app re-runs its 5-call init roughly every 2.7s while offline; a backoff there would keep one offline user from crossing the critical threshold on their own."
   }
 ]
