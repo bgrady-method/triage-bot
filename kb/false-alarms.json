@@ -3697,5 +3697,49 @@
     "recommendation": "Scoped to Warn only. Add a minimum-denominator condition to the monitor (e.g. only evaluate when restore.detected >= 30 per 12h) or switch to a count-based floor, so weekend/overnight volume (14-21 restores/12h) cannot trip a 14% ratio with 2 failures.",
     "monitor_id": "326264501",
     "owning_team": "CRM Experience"
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-14-egeproducts-two-safari-sessions-instant-abort-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: egeproducts"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 (>40 critical / >25 warn XHR errors per 5min by @account_name) went Warn on @account_name:egeproducts at 17:26:11Z and recovered at 17:30:11Z (DD events API, degraded cycle; never reached critical). DD logs service:method-ui status:error *xhr* @account_name:egeproducts 17:10-17:35Z returned 28 events (full set), all http.status_code 0 on /apps/Default.aspx, version master.31953.f0bbf979, from exactly two WebKit sessions that each aborted every in-flight XHR at a single instant: session f258f054 (iPhone iOS 18.7 Safari, AT&T) 15 errors all at 17:24:14Z, and session cbcb5e56 (macOS Safari 27.2, Starlink/SpaceX ASN) 13 errors at 17:25:39-40Z. The aborted calls span 14 unrelated endpoints (LegacyPermissions, account/mission, emailmonitoring/suspension, dashboard snapshots, EnqueueEvent 'Dashboard Page Loaded', GetUserInfo, GetReleaseFeatureFlag ...), which is the shape of a page navigation/reload or connection drop cancelling the dashboard's load fan-out, not a server failure. Neither session alone crossed the warn threshold; the two coincided inside one 5-min bucket. Server side clean: fleet gateway APM trace.aspnet_core.request.errors 17:00-18:00Z = 18 vs 19 same hour 7 days earlier; fleet-wide 17:20-17:30Z method-ui XHR errors were 137/142 status 0 across 57 accounts (ambient). Not a Method outage.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-14T17:26:11Z",
+    "last_seen": "2026-12-14T17:26:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error *xhr* @account_name:egeproducts -- expect status_code 0 only, each session's errors landing within ~1-2s across many unrelated endpoints, 0 server-side errors; real 4xx/5xx, or errors spread over minutes in one session, means this FA does NOT apply",
+    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout (match_kb.py hit only on the generic monitor phrase). Same status-0 aborted-XHR family as the per-account 77419271 FAs since 11-20; the scalable fix is excluding @http.status_code:0 (or requiring >=2 sessions) on monitor 77419271."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-14-purearth2o-single-session-tmobile-network-drop-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: purearth2o"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 (>40 critical / >25 warn XHR errors per 5min by @account_name) went Warn on @account_name:purearth2o at 17:51:11Z and recovered at 17:55:11Z (DD events API, degraded cycle; never reached critical). DD logs service:method-ui status:error *xhr* @account_name:purearth2o 17:35-18:00Z returned 32 events (full set), all http.status_code 0, all from ONE MethodUI session (ac3dec7a), one user identity, Chrome/Windows on T-Mobile USA, between 17:49:51Z and 17:50:59Z, version master.31953.f0bbf979. Failed calls span 10 unrelated endpoints: LegacyPermissions x8, sync/results firstsync x4, syncutil SyncStillValid x4 (sync-widget poll), account/mission x4, emailmonitoring/suspension x4, GetReleaseFeatureFlag x3, preferences/v3/User x2, onboarding. Repeated retries of the same polls failing with status 0 over ~1 min = the client's cellular connection dropped. Server side clean: fleet gateway APM trace.aspnet_core.request.errors 17:00-18:00Z = 18 vs 19 same hour 7 days earlier; fleet-wide 17:45-17:55Z method-ui XHR errors were 180/184 status 0 across 62 accounts (ambient). Not a Method outage.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-14T17:51:11Z",
+    "last_seen": "2026-12-14T17:51:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error *xhr* @account_name:purearth2o -- expect status_code 0 from a single session on one cellular ISP within ~1-2 min (sync-widget polls + portal load failing together), 0 server-side errors; multiple sessions/ASNs or real 4xx/5xx means this FA does NOT apply",
+    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout (match_kb.py hit only on the generic monitor phrase). Same status-0 aborted-XHR family as the per-account 77419271 FAs since 11-20; the scalable fix is excluding @http.status_code:0 (or requiring >=2 sessions) on monitor 77419271."
   }
 ]
