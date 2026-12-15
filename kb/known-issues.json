@@ -7970,5 +7970,38 @@
     "references": [
       "https://method.atlassian.net/wiki/spaces/SD/blog/2025/06/30/133496969/Post-Incident+Report"
     ]
+  },
+  {
+    "id": "ki-2026-12-15-rest-api-dataextdef-missing-view-500",
+    "title": "rest-api GET /api/{version}/tables/DataExtDef always 500s: read-path maps dataextdef -> viewaccDataExtDef, view does not exist in tenant DBs (SqlException 208 Invalid object name)",
+    "first_seen": "2026-12-09T06:02:09Z",
+    "last_seen": "2026-12-15T17:54:47Z",
+    "occurrences": 1,
+    "match": {
+      "channels": [
+        "alert-system"
+      ],
+      "any_of": [
+        {
+          "contains": "Invalid object name 'viewaccDataExtDef'"
+        },
+        {
+          "contains": "viewaccDataExtDef"
+        }
+      ],
+      "precedence_note": "Deliberately NOT keyed on monitor 70171778 id/text (that bare clause matches ki-2026-07-12 first). When 70171778 fires on rest-api, run the evidence span query below BEFORE accepting ki-2026-07-12."
+    },
+    "evidence_source": "datadog_apm",
+    "evidence_query": "APM spans search: service:rest-api env:prod operation_name:aspnet_core.request @http.url_details.path:\"/api/v1/tables/DataExtDef\" (group by @http.client_ip / @http.status_code); SQL child span error.message = \"Invalid object name 'viewaccDataExtDef'.\"",
+    "evidence_threshold_s": null,
+    "diagnosis": "Any REST read of the DataExtDef table (GET /api/v1/tables/DataExtDef and /DataExtDef/count) issues SELECT * FROM viewaccDataExtDef WITH (nolock) ... and SQL Server rejects it with 'Invalid object name viewaccDataExtDef' (error 208); Method.Data.RestApi surfaces it as HTTP 500 in ~20-40ms. runtime-core Runtime.Core.Engine/Data/DataContext.cs:124 (stale ref ae2237fa2, 2026-11-24 -- methodcrm fetch 403) maps read-path 'dataextdef' -> 'viewaccDataExtDef' while the write-path map (:434) uses base table 'accDataExtDef'; the view is apparently not provisioned in tenant schemas. 7d (12-09 -> 12-15): 58/58 DataExtDef requests returned 500, 0 successes, from 4 distinct integration clients (incl. a daily ~06:02Z job since 12-09 and atlanticrestaurantandsupermarketequipment ACC__130191 new integration 12-15 17:30Z). Deterministic, not tenant-data-specific. Same family as other client-triggered SQL errors returned as 500 by rest-api (ki-2026-11-23 Edm.Date; 12-08 Invalid column name).",
+    "playbook": "1) by-resource 5xx metric on rest-api for the window (expect get_/api/v_version_/tables/_table and/or .../_table_/count). 2) APM spans search per evidence_query in window; group by @http.client_ip (NOT @network.client.ip) and URL path -- if DataExtDef dominates, this entry. 3) Open one trace: SQL child span error.message 'Invalid object name viewaccDataExtDef'; tenant from HMGET MD:ACC__<NAME> / TCD:ACC__<id> child spans. 4) Not a tenant data issue -- no per-account remediation. 5) Fix (needs owner decision, verify on current runtime-core source first): either provision viewaccDataExtDef in tenant schema, or map read-path dataextdef to accDataExtDef, or return 4xx for unsupported tables. File the defect (Connect).",
+    "fix_status": "proposed",
+    "fix_jira": null,
+    "fix_template": null,
+    "confidence": 0.9,
+    "owning_team": "Connect",
+    "last_notified_at": null,
+    "notes": "Seeded 2026-12-15 ~18:10Z by triage from 70171778 rest-api Warn 17:53:38Z / Triggered 17:55:38Z (5f30d61413cdfeef, docs/investigations/2026-12-15-5f30d61413cdfeef.md). Scored 2 (low-impact, actionable-only): rest-api not critical-path, account_impact not_found (prod3/4/5 unconfigured), monitor dm_rate 0.19. Unfiled defect."
   }
 ]
