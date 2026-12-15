@@ -3788,5 +3788,26 @@
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error *xhr* @account_name:DGS -- expect http.status_code 0 from a single MobileNative session on one ISP within seconds, 0 server-side errors; multiple sessions/ASNs or real 4xx/5xx means this FA does NOT apply",
     "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout (match_kb.py hit only on the generic monitor phrase). Same status-0 family as the per-account 77419271 FAs since 11-20; the scalable fix is excluding @http.status_code:0 (or requiring >=2 sessions) on monitor 77419271."
+  },
+  {
+    "id": "fa-2026-12-15-servicedirectgroupllc-single-session-jio-isp-network-drop-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: servicedirectgroupllc"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 (XHR errors per 5min by @account_name, warn 25 / crit 40) went to Warn on @account_name:servicedirectgroupllc at 12:21:11Z and recovered 12:25:11Z (DD events API, degraded cycle). DD logs (service:method-ui status:error *xhr* @account_name:servicedirectgroupllc) 12:10-12:30Z returned 34 events (full set), ALL from ONE session and ONE user identity, browser MethodUI on a residential mobile ISP (Reliance Jio, AS55836), in bursts at 12:19:19-12:21:08Z plus 5 at 12:27:21Z. Every one is http.status_code 0 / error.stack 'Failed to load' (origin network) across ~8 unrelated services fired in parallel on portal load (apps LegacyPermissions, sync firstsync, syncutil SyncStillValid, email suspension, account mission, preferences flags); no 4xx/5xx. Server side clean: gateway APM trace.aspnet_core.request.errors 12:10-12:30Z = 1 (an unrelated tables-fields GetFieldNamesWithRestriction 500 at 12:23:57Z) vs 1 for the same window on 2026-12-08. Not a Method outage.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-15T12:21:11Z",
+    "last_seen": "2026-12-15T12:21:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error *xhr* @account_name:servicedirectgroupllc -- expect http.status_code 0 from a single session on one ISP within seconds, 0 server-side errors on the same endpoints; multiple sessions/ASNs or real 4xx/5xx means this FA does NOT apply",
+    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout. Note: this tenant separately has the chronic tables-fields GetFieldNamesWithRestriction 500 on the Customer/Vendor view (monitor 299251404) - that is a real bug and is NOT covered by this FA. Scalable fix: exclude @http.status_code:0 (or require >=2 sessions) on monitor 77419271."
   }
 ]
