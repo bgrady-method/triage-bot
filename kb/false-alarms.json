@@ -549,8 +549,8 @@
     "reason": "DD RUM Error Tracking for service:method-nativemobile-ui over the trailing 4h (2026-07-14T19:00-23:30Z): 181 @type:error events vs 1464 @type:view events = 12.4% error rate (monitor threshold >5%). Message breakdown of all 181 sampled errors: 83 'A server with the specified hostname could not be found.' (DNS resolution failure, 45.9%), 74 'cancelled' (request cancelled mid-flight, typically app backgrounding/navigation-away, 40.9%), 12 'A TLS error caused the secure connection to fail.' (6.6%), plus small counts of 'Network Error'/'offline'/Expo-token-fetch failures. Every message is a client-side network-connectivity signature (DNS/TLS/cancellation on mobile devices with flaky connectivity) -- none are application-level 4xx/5xx or server-side exceptions. No correlated backend service alert fired in the same window. This is inherent RUM noise from real-world mobile network conditions, not a backend incident. 2026-09-24T10:17:08Z (this occurrence): RUM re-query trailing 4h (06:17:08-10:17:08Z) returned 6 hits: 3x 'cancelled' (catalogued class), 1x 'Memory Warning' (device-level, benign, unrelated to network), 2x 'Push registration failed (register-token/launch-token): ...IOException: INTERNAL_SERVER_ERROR' -- not verbatim catalogued here but same GMS/FCM-token-fetch-IOException family documented under sibling entry fa-2026-09-16-nativemobile-push-registration-transient-network-gms (which itself has absorbed new IOException variant strings each occurrence). No backend/server-side correlation (0 hits service:method-nativemobile-ui/nonprod-apps status:error). Still classic mobile-client noise, cross-referenced against the sibling entry rather than a clean verbatim match -- flagged for future attention if INTERNAL_SERVER_ERROR becomes a dominant class. 2026-11-30T11:54:08Z (Warn, occ 89): trailing-4h RUM views 1228 vs error-free 1189 (~3.2%, warn 3%, crit 5%), driven by the 11Z hour (35 of 663 views errored). Error Tracking 07:54-12:00Z returned 30 events: 18 'The Internet connection appears to be offline.', 10 'The network connection was lost.', 1 'Could not connect to the server.', 1 'Memory Warning'. All are catalogued client-connectivity/device classes; 0 DD Logs status:error for the service. Mechanism reproduced. 2026-12-07T10:56:08Z (occ 99, Warn): RUM @type:error service:method-nativemobile-ui env:prod 06:56-11:05Z = 17 errors, 16 'The Internet connection appears to be offline.' + 1 'Memory Warning', from 3 sessions (9 missionlaundryequipment3 iPhone14,3 WebView; 7 anonymous iPad15,7 AccountSelection; 1 other). The formula's settled trailing-4h ratio was 6.26% (687 views, 644 error_free), but every error landed in the 10:00-11:05Z hour. Two offline devices on the Monday-morning ramp, so this is client connectivity noise. 2026-12-08T11:08:08Z Warn + 12:06:08Z Triggered (occ 101-102): RUM @type:error service:method-nativemobile-ui env:prod 09:00-12:15Z = 26 errors (20 'The Internet connection appears to be offline.', 2 'The network connection was lost.', 2 'The request timed out.', 1 'cancelled', 1 Expo push-token network error), spread over iPhone17,3/iPhone15,4/iPad16,8/others; only ~7 prod views with view.error.count>0 in 08:06-12:10Z. Settled 30m buckets 10:00-11:00Z were ~1% (152/151, 149/146, 252/249); the breach comes from the unsettled 11:30/12:00 buckets (386 vs 345, 182 vs 152) = error_free lag on the Tuesday ramp, not a backend incident. 2026-12-09T10:06:08Z (Warn; re-Warn 10:27:08Z and 10:54:08Z, occ 103 covers all three): settled 1-min as_count trailing-4h ratio at the fire instants was 1.53% (524 views / 516 error_free), 1.42% (632/623) and 2.16% (741/725), all below the 3% warn line (error_free-lag artifact on the morning ramp). RUM @type:error 06:54-10:54Z: 4 events: 2x 'cancelled', 1x 'The request timed out.', 1x 'Push registration failed (launch-token): Fetching the token failed: java.util.concurrent.ExecutionException'. All are client-network classes. 2026-12-11T11:20:08Z (occ 107, Warn): the settled trailing-4h formula was 1.16% (692 views, 684 error_free), so error_free lag. RUM errors 07:20-11:20Z: 13 total (10 'The request timed out.', 2 'Memory Warning', 1 'The network connection was lost.'). 11 of them came from one user.",
     "silence_for": "24h",
     "first_seen": "2026-07-14T23:01:19Z",
-    "last_seen": "2026-12-14T11:21:08Z",
-    "occurrences": 124,
+    "last_seen": "2026-12-15T10:42:08Z",
+    "occurrences": 125,
     "recommendation": "monitor threshold (>5% over trailing 4h) is too sensitive for a mobile RUM error-rate check that includes DNS/TLS/cancellation noise; recommend excluding 'cancelled' and DNS-resolution-failure messages from the numerator, or raising the threshold, before this becomes a recurring low-value fire; flag to Admin (owns method-nativemobile-ui per ownership.md, despite the monitor's team:crm tag). 3 occurrences in ~2.5 weeks now (2026-07-14, 2026-07-30, 2026-07-31) -- worth acting on rather than continuing to re-verify.",
     "notes": [
       {
@@ -1596,8 +1596,8 @@
     "reason": "Monitor avg(last_10m):p95:trace.aspnet.request{service:default_web_site/reportgenerationapi,env:prod} > 5. Re-query showed max p95 0.746s, fully recovered; 0 ES hits for reportgenerationapi/ReportGeneration in window. Distinct from the separate unfiled innuwindow2 DevExpress-layout/SQL-schema bug on monitor 316587947 (error-rate, not this p95-latency monitor) -- do not conflate.",
     "silence_for": "24h",
     "first_seen": "2026-09-03T20:29:38Z",
-    "last_seen": "2026-12-14T10:29:38Z",
-    "occurrences": 70,
+    "last_seen": "2026-12-15T10:29:38Z",
+    "occurrences": 71,
     "notes": [
       {
         "ts": "2026-11-20T10:40:38Z",
@@ -3763,5 +3763,30 @@
     "evidence_source": "datadog_logs",
     "evidence_query": "service:method-ui status:error @account_name:triplecreekturfllc -- expect status_code 0 / console 'Network Error' from a single session on one cellular ISP within ~1-2 min, 0 server-side errors; multiple sessions/ASNs or real 4xx/5xx means this FA does NOT apply",
     "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout (match_kb.py hit only on the generic monitor phrase). Same status-0 family as the per-account 77419271 FAs since 11-20; the scalable fix is excluding @http.status_code:0 (or requiring >=2 sessions) on monitor 77419271. Secondary: the Portal app re-runs its 5-call init roughly every 2.7s while offline; a backoff there would keep one offline user from crossing the critical threshold on their own."
+  },
+  {
+    "target": "false-alarms",
+    "id": "fa-2026-12-15-dgs-single-session-wave-broadband-mobilenative-network-drop-xhr-noise",
+    "match": {
+      "channels": [
+        "alert-frontend-errors"
+      ],
+      "any_of": [
+        {
+          "contains": "for account: DGS"
+        },
+        {
+          "contains": "for account: dgs"
+        }
+      ]
+    },
+    "reason": "Monitor 77419271 (XHR errors per 5min by @account_name, warn 25 / crit 40) went to Warn on @account_name:DGS at 00:07:11Z and recovered 00:11:11Z (DD events API, degraded cycle). DD logs (monitor query + @account_name:DGS) 23:55-00:15Z returned 28 events (full set), ALL from ONE session and ONE user, application_type MobileNative, on a residential cable ISP (Wave Broadband), all timestamped 00:05:54Z. Every one is http.status_code 0 on POST /runtime/api/v1/datatable/<app>/<screen> (same datatable request retried while the device was offline); no 4xx/5xx. Server side clean: gateway APM trace.aspnet_core.request.errors 23:50-00:20Z = 1 vs 2 for the same window on 2026-12-07. Not a Method outage.",
+    "silence_for": "24h",
+    "first_seen": "2026-12-15T00:07:11Z",
+    "last_seen": "2026-12-15T00:07:11Z",
+    "occurrences": 1,
+    "evidence_source": "datadog_logs",
+    "evidence_query": "service:method-ui status:error *xhr* @account_name:DGS -- expect http.status_code 0 from a single MobileNative session on one ISP within seconds, 0 server-side errors; multiple sessions/ASNs or real 4xx/5xx means this FA does NOT apply",
+    "recommendation": "Scoped to the account so it cannot shadow ki-2026-05-21-gateway-microservices-timeout (match_kb.py hit only on the generic monitor phrase). Same status-0 family as the per-account 77419271 FAs since 11-20; the scalable fix is excluding @http.status_code:0 (or requiring >=2 sessions) on monitor 77419271."
   }
 ]
